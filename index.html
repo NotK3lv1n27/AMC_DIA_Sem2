@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study Sprint</title>
+<style>
+  :root {
+    --green: #58cc02;
+    --green-dark: #46a302;
+    --green-soft: #d7ffb8;
+    --blue: #1cb0f6;
+    --blue-soft: #ddf4ff;
+    --purple: #ce82ff;
+    --yellow: #ffc800;
+    --orange: #ff9600;
+    --red: #ff4b4b;
+    --red-soft: #ffdfe0;
+    --ink: #3c3c3c;
+    --muted: #777;
+    --line: #e5e5e5;
+    --bg: #f7f7f7;
+    --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+  button { font-family: inherit; }
+  .screen { max-width: 780px; margin: 0 auto; padding: 20px 16px 44px; }
+  .hidden { display: none !important; }
+
+  /* Home */
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 24px; }
+  .brand { font-size: 22px; font-weight: 900; letter-spacing: -.4px; display: flex; align-items: center; gap: 8px; }
+  .brand .bolt { color: var(--yellow); font-size: 26px; }
+  .stats { display: flex; gap: 8px; }
+  .stat {
+    background: #fff; border: 2px solid var(--line); border-radius: 999px;
+    padding: 7px 12px; font-weight: 800; font-size: 14px; white-space: nowrap;
+  }
+  .stat.streak { color: var(--orange); }
+  .stat.xp { color: #b78900; }
+  .hero {
+    background: linear-gradient(135deg, #e9ffd9 0%, #d7ffb8 55%, #c8f7ff 100%);
+    border: 2px solid #c8f0b0; border-radius: 24px; padding: 26px 22px; margin-bottom: 26px;
+  }
+  .hero h1 { margin: 0 0 6px; font-size: 28px; line-height: 1.15; letter-spacing: -.6px; }
+  .hero p { margin: 0 0 18px; color: #4f6b3d; font-weight: 600; line-height: 1.45; }
+  .section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+  .section-head h2 { margin: 0; font-size: 19px; letter-spacing: -.3px; }
+  .head-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .subject-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .subject-card {
+    text-align: left; background: var(--card); border: 2px solid var(--line);
+    border-radius: 18px; padding: 16px; cursor: pointer;
+    transition: transform .12s ease, border-color .12s ease, box-shadow .12s ease;
+    box-shadow: 0 3px 0 var(--line);
+  }
+  .subject-card:hover { transform: translateY(-2px); border-color: #cfcfcf; box-shadow: 0 5px 0 var(--line); }
+  .subject-card:active { transform: translateY(1px); box-shadow: 0 2px 0 var(--line); }
+  .subject-card:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+  .subject-top { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .subject-emoji { font-size: 28px; line-height: 1; }
+  .subject-code { font-weight: 900; font-size: 15px; letter-spacing: .2px; }
+  .subject-name { font-size: 12px; color: var(--muted); font-weight: 600; line-height: 1.25; margin-top: 1px; }
+  .bar { height: 12px; background: #ededed; border-radius: 999px; overflow: hidden; }
+  .bar > span { display: block; height: 100%; background: var(--green); border-radius: 999px; transition: width .35s ease; }
+  .subject-meta { display: flex; justify-content: space-between; font-size: 11px; font-weight: 800; color: var(--muted); margin-top: 7px; }
+  .footer { margin-top: 28px; text-align: center; }
+  .link { background: none; border: 0; color: var(--muted); font-weight: 700; font-size: 13px; cursor: pointer; text-decoration: underline; }
+  .storage-warning { background: #fff4d6; border: 2px solid #ffd97a; color: #7a5a00; padding: 10px 12px; border-radius: 12px; font-size: 13px; font-weight: 700; margin-bottom: 16px; }
+
+  /* Buttons */
+  .btn {
+    border: 0; border-radius: 15px; padding: 12px 18px; font-weight: 900;
+    font-size: 14px; letter-spacing: .5px; cursor: pointer; transition: transform .06s ease, box-shadow .06s ease, filter .12s ease;
+  }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn.primary { background: var(--green); color: #fff; box-shadow: 0 4px 0 var(--green-dark); }
+  .btn.primary:not(:disabled):active { transform: translateY(4px); box-shadow: 0 0 0 var(--green-dark); }
+  .btn.primary:not(:disabled):hover { filter: brightness(1.04); }
+  .btn.big { width: 100%; padding: 15px 18px; font-size: 16px; }
+  .btn.ghost { background: #fff; color: var(--blue); border: 2px solid var(--line); box-shadow: 0 3px 0 var(--line); }
+  .btn.ghost:not(:disabled):active { transform: translateY(3px); box-shadow: none; }
+  .btn.danger { background: #fff; color: var(--red); border: 2px solid #ffc9c9; box-shadow: 0 3px 0 #ffc9c9; }
+  .icon-btn { background: #fff; border: 2px solid var(--line); border-radius: 12px; width: 40px; height: 40px; font-size: 18px; font-weight: 900; color: var(--muted); cursor: pointer; }
+  .icon-btn:hover { background: #f2f2f2; }
+
+  /* Quiz */
+  .quiz-top { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+  .quiz-top .bar { flex: 1; height: 16px; }
+  .quiz-count { font-size: 13px; font-weight: 900; color: var(--muted); min-width: 38px; text-align: right; }
+  .quiz-body { background: #fff; border: 2px solid var(--line); border-radius: 24px; padding: 22px; box-shadow: 0 4px 0 var(--line); }
+  .pill {
+    display: inline-block; background: var(--blue-soft); color: #0b6c9e;
+    border-radius: 999px; padding: 6px 11px; font-size: 11px; font-weight: 900;
+    letter-spacing: .4px; margin-bottom: 14px;
+  }
+  .question-text { margin: 0 0 18px; font-size: 21px; line-height: 1.35; letter-spacing: -.25px; }
+  .choices { display: grid; gap: 10px; margin-bottom: 16px; }
+  .choice {
+    width: 100%; text-align: left; background: #fff; border: 2px solid var(--line);
+    border-radius: 14px; padding: 13px 15px; font-size: 15px; font-weight: 700; color: var(--ink);
+    cursor: pointer; transition: background .12s ease, border-color .12s ease;
+    box-shadow: 0 3px 0 var(--line);
+  }
+  .choice:hover:not(:disabled) { background: #f7f7f7; }
+  .choice:disabled { cursor: default; }
+  .choice.selected { border-color: var(--blue); background: var(--blue-soft); box-shadow: 0 3px 0 #b5e4ff; }
+  .choice.correct { border-color: var(--green); background: var(--green-soft); box-shadow: 0 3px 0 #b8e986; }
+  .choice.wrong { border-color: var(--red); background: var(--red-soft); box-shadow: 0 3px 0 #ffb3b5; }
+  .feedback { border-radius: 16px; padding: 15px 16px; margin: 4px 0 16px; line-height: 1.45; }
+  .feedback.good { background: var(--green-soft); border: 2px solid #b8e986; }
+  .feedback.bad { background: var(--red-soft); border: 2px solid #ffb3b5; }
+  .feedback .headline { font-weight: 900; font-size: 16px; margin-bottom: 4px; }
+  .feedback .answer-line { font-size: 14px; margin-bottom: 4px; }
+  .feedback .explanation { font-size: 14px; color: #555; }
+  .detail-toggle { background: none; border: 0; padding: 6px 0 0; color: #0b6c9e; font-size: 13px; font-weight: 900; cursor: pointer; text-decoration: underline; }
+  .detail { margin-top: 8px; padding: 10px 12px; background: rgba(255,255,255,.65); border-radius: 10px; font-size: 13px; color: #444; line-height: 1.5; }
+  .quiz-actions { display: grid; gap: 10px; }
+
+  /* Summary */
+  .summary-card { background: #fff; border: 2px solid var(--line); border-radius: 24px; padding: 30px 22px; text-align: center; box-shadow: 0 4px 0 var(--line); }
+  .summary-emoji { font-size: 58px; line-height: 1; margin-bottom: 10px; }
+  .summary-card h1 { margin: 0 0 6px; font-size: 28px; letter-spacing: -.6px; }
+  .summary-card p { margin: 0 0 20px; color: var(--muted); font-weight: 600; }
+  .summary-stats { display: flex; justify-content: center; gap: 10px; margin-bottom: 22px; flex-wrap: wrap; }
+  .summary-stat { background: var(--bg); border: 2px solid var(--line); border-radius: 14px; padding: 12px 16px; min-width: 90px; }
+  .summary-stat strong { display: block; font-size: 22px; }
+  .summary-stat span { font-size: 11px; font-weight: 800; color: var(--muted); letter-spacing: .4px; }
+  .summary-actions { display: grid; gap: 10px; }
+
+  /* Modal */
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: flex-start; justify-content: center; padding: 24px 14px; z-index: 50; overflow-y: auto; }
+  .modal-card { background: #fff; border-radius: 22px; width: 100%; max-width: 620px; padding: 22px; box-shadow: 0 18px 50px rgba(0,0,0,.2); margin: auto; }
+  .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+  .modal-head h2 { margin: 0; font-size: 22px; letter-spacing: -.4px; }
+  .modal-card p { color: var(--muted); font-size: 13px; line-height: 1.45; margin: 0 0 12px; }
+  .modal-card code { background: var(--bg); border-radius: 5px; padding: 1px 5px; font-size: 12px; }
+  .modal-card textarea {
+    width: 100%; min-height: 190px; border: 2px solid var(--line); border-radius: 14px;
+    padding: 12px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px;
+    line-height: 1.5; resize: vertical; outline: none;
+  }
+  .modal-card textarea:focus { border-color: var(--blue); }
+  .modal-actions { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+  .modal-actions .btn { flex: 1; min-width: 120px; }
+  .modal-note { font-size: 12px; color: var(--muted); margin-top: 10px; }
+  .tip-card { border: 2px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; background: #fff; }
+  .tip-subject { font-size: 12px; font-weight: 900; color: var(--blue); letter-spacing: .4px; margin-bottom: 6px; }
+  .tip-card ul { margin: 0; padding-left: 18px; }
+  .tip-card li { font-size: 13px; line-height: 1.5; margin-bottom: 5px; color: #444; }
+  .error-box { background: var(--red-soft); border: 2px solid #ffb3b5; color: #8a1f24; padding: 10px 12px; border-radius: 12px; font-size: 13px; font-weight: 700; margin-top: 10px; white-space: pre-wrap; }
+  .success-box { background: var(--green-soft); border: 2px solid #b8e986; color: #2d6a00; padding: 10px 12px; border-radius: 12px; font-size: 13px; font-weight: 700; margin-top: 10px; }
+  details { margin: 8px 0 12px; }
+  summary { cursor: pointer; font-size: 13px; font-weight: 800; color: var(--blue); }
+  pre.example { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px; overflow-x: auto; font-size: 11px; line-height: 1.45; margin: 8px 0 0; }
+
+  @media (max-width: 520px) {
+    .topbar { gap: 8px; }
+    .brand { font-size: 19px; }
+    .brand .bolt { font-size: 22px; }
+    .stats { gap: 5px; }
+    .stat { padding: 6px 9px; font-size: 12px; }
+    .icon-btn { width: 34px; height: 34px; font-size: 15px; }
+    .section-head { flex-wrap: wrap; }
+    .head-actions { width: 100%; justify-content: flex-start; }
+    .hero h1 { font-size: 24px; }
+    .question-text { font-size: 19px; }
+    .quiz-body { padding: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<section id="home" class="screen">
+  <div class="topbar">
+    <div class="brand"><span class="bolt">⚡</span> Study Sprint</div>
+    <div class="stats">
+      <span class="stat streak" id="streakStat">🔥 0</span>
+      <span class="stat xp" id="xpStat">⚡ 0 XP</span>
+      <button class="icon-btn sound-toggle" data-sound-toggle title="Sound on">🔊</button>
+    </div>
+  </div>
+
+  <div id="storageWarning" class="storage-warning hidden">
+    Progress can’t be saved in this browser mode. Open this file directly in Chrome or Edge.
+  </div>
+
+  <div class="hero">
+    <h1>A tiny study win.</h1>
+    <p>Five questions. About two minutes. Your progress saves as you go.</p>
+    <button class="btn primary big" id="mixedBtn">Start mixed sprint</button>
+  </div>
+
+  <div class="section-head">
+    <h2>Your subjects</h2>
+    <div class="head-actions">
+      <button class="btn ghost" id="tipsBtn">Exam tips</button>
+      <button class="btn ghost" id="importBtn">＋ Add questions</button>
+    </div>
+  </div>
+  <div id="subjectGrid" class="subject-grid"></div>
+
+  <div class="footer">
+    <button class="link" id="resetBtn">Reset progress</button>
+  </div>
+</section>
+
+<!-- QUIZ -->
+<section id="quiz" class="screen hidden">
+  <div class="quiz-top">
+    <button class="icon-btn" id="quitBtn" title="Quit sprint">✕</button>
+    <div class="bar"><span id="quizProgress" style="width:0%"></span></div>
+    <div class="quiz-count" id="quizCount">1/5</div>
+    <button class="icon-btn sound-toggle" data-sound-toggle title="Sound on">🔊</button>
+  </div>
+
+  <div class="quiz-body">
+    <div class="pill" id="quizSubject"></div>
+    <h2 class="question-text" id="questionText"></h2>
+    <div id="choices" class="choices"></div>
+    <div id="feedback" class="feedback hidden"></div>
+    <div class="quiz-actions">
+      <button class="btn primary big" id="checkBtn" disabled>Check</button>
+      <button class="btn primary big hidden" id="nextBtn">Next</button>
+    </div>
+  </div>
+</section>
+
+<!-- SUMMARY -->
+<section id="summary" class="screen hidden">
+  <div class="summary-card">
+    <div class="summary-emoji" id="summaryEmoji">🎉</div>
+    <h1 id="summaryTitle">Sprint complete!</h1>
+    <p id="summarySubtitle">Every answer is saved.</p>
+    <div class="summary-stats">
+      <div class="summary-stat"><strong id="summaryCorrect">0/5</strong><span>CORRECT</span></div>
+      <div class="summary-stat"><strong id="summaryXp">+0</strong><span>XP EARNED</span></div>
+      <div class="summary-stat"><strong id="summaryStreak">🔥 0</strong><span>STREAK</span></div>
+    </div>
+    <div class="summary-actions">
+      <button class="btn primary big" id="againBtn">Another 5</button>
+      <button class="btn ghost big" id="homeBtn">Back home</button>
+    </div>
+  </div>
+</section>
+
+<!-- IMPORT MODAL -->
+<div id="importModal" class="modal hidden">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2>Add questions</h2>
+      <button class="icon-btn" id="closeImportBtn" title="Close">✕</button>
+    </div>
+    <p>Paste JSON from ChatGPT, Claude, or any LLM. Questions are saved in this browser and mixed into your sprints. Multiple-choice only — each question needs 4 choices.</p>
+    <p><strong>Subject codes:</strong> ACC2023 · ACC2033 · AIS2043 · FIN1033 · MPU2222 · STA2023</p>
+
+    <details>
+      <summary>Show the format &amp; LLM prompt</summary>
+      <pre class="example">[
+  {
+    "subject": "ACC2023",
+    "chapter": "Chapter 3",
+    "question": "Which method spreads depreciation evenly?",
+    "choices": ["Straight-line", "Reducing balance", "Units of production", "Sum-of-years"],
+    "answer": "Straight-line",
+    "explanation": "Straight-line depreciation charges the same amount each year.",
+    "detail": "Optional: a longer explanation or exam tip shown behind the More detail button."
+  }
+]</pre>
+      <div class="modal-actions">
+        <button class="btn ghost" id="copyPromptBtn">Copy LLM prompt</button>
+        <button class="btn ghost" id="exampleBtn">Use example</button>
+      </div>
+    </details>
+
+    <textarea id="importText" placeholder="Paste a JSON array here..."></textarea>
+    <div id="importError" class="error-box hidden"></div>
+    <div id="importSuccess" class="success-box hidden"></div>
+    <div class="modal-actions">
+      <button class="btn primary" id="doImportBtn">Import questions</button>
+      <button class="btn ghost" id="cancelImportBtn">Cancel</button>
+    </div>
+    <div class="modal-note">Tip: ask the LLM for 10 questions per chapter, then import them in one go.</div>
+  </div>
+</div>
+
+<!-- EXAM TIPS MODAL -->
+<div id="tipsModal" class="modal hidden">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2>Exam tips</h2>
+      <button class="icon-btn" id="closeTipsBtn" title="Close">✕</button>
+    </div>
+    <p>Pulled from your course files: exam briefings, mock papers, tutorials and revision exercises.</p>
+    <div id="tipsList"></div>
+  </div>
+</div>
+
+<script>
+/* ------------------------------------------------------------------ */
+/* Subjects                                                            */
+/* ------------------------------------------------------------------ */
+const SUBJECTS = {
+  ACC2023: { name: "Financial Accounting I", emoji: "📘", color: "#1cb0f6" },
+  ACC2033: { name: "Accountant in Business", emoji: "💼", color: "#ce82ff" },
+  AIS2043: { name: "Computer Application in Accounting", emoji: "💻", color: "#2b70c9" },
+  FIN1033: { name: "Business Finance", emoji: "💰", color: "#ffc800" },
+  MPU2222: { name: "Interpersonal Communication", emoji: "🗣️", color: "#ff9600" },
+  STA2023: { name: "Statistics", emoji: "📊", color: "#58cc02" }
+};
+
+const EXAM_TIPS = {
+  ACC2023: [
+    "Quiz format: 20 MCQs, 3 short-structured questions and 1 essay. The revision exercise adds a full P&L and statement of financial position.",
+    "Drill depreciation (straight-line, reducing balance, units of production), inventory costing (FIFO/LIFO/WA), errors and suspense, and bank reconciliation.",
+    "In bank reconciliation, update the cash book first for bank charges, interest, standing orders and dishonoured cheques. Unpresented cheques and uncredited deposits go in the reconciliation statement.",
+    "Show workings. A correct figure without the method often loses marks."
+  ],
+  ACC2033: [
+    "Mock exam format: 10 MCQs, 10 true/false, two structured questions (internal control; teams and communication), and two essay questions (external environment/competitive strategy; leadership and motivation).",
+    "For case questions: name the concept, apply it to the scenario, then explain the effect. Definitions alone get few marks.",
+    "Learn PESTEL, SWOT, Porter's Five Forces, the value chain, BCG, leadership styles, motivation theories and internal control.",
+    "Use the scenario's facts as evidence in every answer."
+  ],
+  AIS2043: [
+    "Final written: 10 MCQ, 10 true/false, short essay and long essay.",
+    "Know backup purpose and timing, period 13, PIN 0, the XXXX/XXX account format, batches, year-end processing and the standard UBS reports.",
+    "Short essay topics include system backup, period 13, GL expense account vs project code, correcting a wrong amount, Company Profile fields, year-end processing, batches, PIN and access rights.",
+    "Long essay: step-by-step credit purchases and cheque payments; and setting up two departments with a consolidated departmental P&L."
+  ],
+  FIN1033: [
+    "Final focuses on week 7 onward: investment criteria (NPV, PI, payback; IRR theory), forecasting and planning, stocks and bonds, cost of capital/WACC, and working capital.",
+    "For mutually exclusive projects, choose the highest NPV. IRR can mislead because of scale and timing.",
+    "Remember the link: NPV > 0 ⇔ PI > 1 ⇔ IRR > required return.",
+    "Show the formula, substitution, answer with RM, and the accept/reject decision."
+  ],
+  MPU2222: [
+    "Expect definition, explanation and application questions. Use a clear example for each concept.",
+    "Know the communication process, high/low-context cultures, nonverbal channels, active listening, group roles, interview stages and barriers to communication.",
+    "For conflict and group questions, name the style or role, describe it, then apply it to the scenario."
+  ],
+  STA2023: [
+    "Practise mean, median, mode, range, variance and standard deviation. Know when to divide by n vs n−1.",
+    "For probability, write the formula, substitute, and show the final value to 3–4 decimal places.",
+    "Know when to use binomial vs Poisson, and check whether the question asks for exactly, at most, or at least.",
+    "Draw or describe the distribution and state the conclusion in context."
+  ]
+};
+
+/* ------------------------------------------------------------------ */
+/* Starter questions (5 per subject). Add more through the import box. */
+/* ------------------------------------------------------------------ */
+const SEED = [
+  // ACC2023
+  { subject: "ACC2023", chapter: "Chapter 3", question: "Which depreciation method spreads the cost evenly over an asset's useful life?", choices: ["Straight-line method", "Reducing balance method", "Units of production method", "Sum-of-years-digits method"], answer: "Straight-line method", explanation: "Straight-line depreciation charges the same amount each year, so the cost is spread evenly." },
+  { subject: "ACC2023", chapter: "Chapter 5", question: "Which error would still allow the trial balance to balance?", choices: ["Posting a transaction to the wrong account name", "Omitting one side of a journal entry", "Adding the trial balance incorrectly", "Recording a transaction only in the cash book"], answer: "Posting a transaction to the wrong account name", explanation: "An error of commission uses the correct amount and both sides, so the trial balance still agrees." },
+  { subject: "ACC2023", chapter: "Chapter 6", question: "A suspense account is opened when…", choices: ["The trial balance does not balance", "A customer refuses to pay", "Inventory is valued at cost", "The bank statement is missing"], answer: "The trial balance does not balance", explanation: "A suspense account temporarily holds the difference until the error is found and corrected." },
+  { subject: "ACC2023", chapter: "Chapter 8", question: "A cheque received and recorded in the cash book but not yet credited by the bank is called…", choices: ["An uncredited deposit", "An unpresented cheque", "A dishonoured cheque", "A bank overdraft"], answer: "An uncredited deposit", explanation: "The bank has not yet processed the deposit, so it appears in the cash book but not on the bank statement." },
+  { subject: "ACC2023", chapter: "Chapter 2", question: "Under FIFO, ending inventory is valued using…", choices: ["The most recent purchase costs", "The oldest purchase costs", "The average purchase cost", "The standard cost"], answer: "The most recent purchase costs", explanation: "FIFO assumes the oldest units are sold first, leaving the newest costs in ending inventory." },
+  { subject: "ACC2023", chapter: "Chapter 3", question: "A machine costs RM48,000, has a residual value of RM1,000, and a useful life of 10 years. What is the annual straight-line depreciation?", choices: ["RM4,700", "RM4,800", "RM5,000", "RM4,900"], answer: "RM4,700", explanation: "(48,000 − 1,000) ÷ 10 = 4,700 per year." },
+  { subject: "ACC2023", chapter: "Chapter 3", question: "Which of these is capital expenditure?", choices: ["Buying a delivery van", "Repainting an office", "Paying monthly rent", "Replacing a broken window"], answer: "Buying a delivery van", explanation: "Capital expenditure buys or improves a non-current asset; the others are revenue expenditure." },
+  { subject: "ACC2023", chapter: "Chapter 5", question: "An error of principle occurs when…", choices: ["A transaction is recorded in the wrong class of account", "A transaction is completely omitted", "The wrong amount is posted to the correct accounts", "A transaction is posted to the wrong account name"], answer: "A transaction is recorded in the wrong class of account", explanation: "An error of principle breaks an accounting rule, such as treating capital expenditure as revenue expenditure." },
+  { subject: "ACC2023", chapter: "Chapter 8", question: "In a bank reconciliation, an unpresented cheque is…", choices: ["A cheque issued but not yet debited by the bank", "A cheque received but not yet credited by the bank", "A cheque returned unpaid by the bank", "A bank charge not recorded in the cash book"], answer: "A cheque issued but not yet debited by the bank", explanation: "The business has recorded the payment, but the bank has not yet processed the cheque." },
+  { subject: "ACC2023", chapter: "Chapter 2", question: "When prices are rising, which cost flow assumption usually gives the highest ending inventory?", choices: ["FIFO", "LIFO", "Weighted average", "Specific identification"], answer: "FIFO", explanation: "FIFO leaves the newest, more expensive units in ending inventory when prices are rising." },
+  { subject: "ACC2023", chapter: "Chapter 1", question: "Complete the accounting equation: Assets = ______ + Equity.", choices: ["Liabilities", "Revenue", "Expenses", "Drawings"], answer: "Liabilities", explanation: "The accounting equation is Assets = Liabilities + Equity." },
+
+  // ACC2033
+  { subject: "ACC2033", chapter: "Chapter 1", question: "Which group is a primary stakeholder of a business?", choices: ["Shareholders", "Competitors", "The general public", "Trade unions"], answer: "Shareholders", explanation: "Primary stakeholders directly affect or are directly affected by the business, such as shareholders, employees, customers, and suppliers." },
+  { subject: "ACC2033", chapter: "Chapter 2", question: "The Global Value Chain describes…", choices: ["How activities are spread across countries to produce a product", "The chain of command inside a company", "The sequence of audit procedures", "The stages of the product life cycle"], answer: "How activities are spread across countries to produce a product", explanation: "A global value chain maps the international division of activities that add value to a product or service." },
+  { subject: "ACC2033", chapter: "Chapter 2", question: "Which framework explains internationalisation using ownership, location, and internalisation advantages?", choices: ["OLI eclectic paradigm", "Maslow's hierarchy of needs", "Herzberg's two-factor theory", "Porter's five forces"], answer: "OLI eclectic paradigm", explanation: "The OLI paradigm argues that firms internationalise when ownership, location, and internalisation advantages are present." },
+  { subject: "ACC2033", chapter: "Chapter 3", question: "In Porter's value chain, procurement is an example of…", choices: ["A support activity", "A primary activity", "A marketing activity", "A finance activity"], answer: "A support activity", explanation: "Procurement supports the primary activities rather than directly creating the product or service." },
+  { subject: "ACC2033", chapter: "Chapter 4", question: "Corporate governance is mainly concerned with…", choices: ["Directing and controlling a company", "Preparing daily journal entries", "Setting product prices", "Recruiting shop-floor staff"], answer: "Directing and controlling a company", explanation: "Corporate governance is the system by which companies are directed and controlled, including accountability to stakeholders." },
+  { subject: "ACC2033", chapter: "Chapter 1", question: "Which of these is an example of a secondary stakeholder?", choices: ["A local community group", "An employee", "A customer", "A supplier"], answer: "A local community group", explanation: "Primary stakeholders deal directly with the business; community groups are usually secondary stakeholders." },
+  { subject: "ACC2033", chapter: "Chapter 1", question: "PESTEL analysis examines which types of factors?", choices: ["Political, economic, social, technological, environmental and legal", "Product, price, place, promotion, people and process", "Strengths, weaknesses, opportunities and threats", "Planning, organising, leading and controlling"], answer: "Political, economic, social, technological, environmental and legal", explanation: "PESTEL scans the external macro-environment using those six factor groups." },
+  { subject: "ACC2033", chapter: "Chapter 2", question: "According to Maslow, which need comes immediately after physiological needs?", choices: ["Safety needs", "Esteem needs", "Self-actualisation", "Social needs"], answer: "Safety needs", explanation: "Maslow's order is physiological, safety, social, esteem, then self-actualisation." },
+  { subject: "ACC2033", chapter: "Chapter 4", question: "Which document typically sets out the rules for how a company is governed?", choices: ["The corporate governance code", "The sales invoice", "The trial balance", "The bank statement"], answer: "The corporate governance code", explanation: "A governance code sets standards for board responsibilities, accountability, and shareholder rights." },
+  { subject: "ACC2033", chapter: "Chapter 4", question: "Corporate social responsibility (CSR) is primarily concerned with…", choices: ["The company's impact on society and the environment", "Maximising short-term profit only", "Reducing the audit fee", "Avoiding all government regulation"], answer: "The company's impact on society and the environment", explanation: "CSR is about operating responsibly towards stakeholders and wider society, beyond profit alone." },
+  { subject: "ACC2033", chapter: "Chapter 1", question: "What does SWOT stand for?", choices: ["Strengths, weaknesses, opportunities, threats", "Strategy, work, objectives, tactics", "Strengths, weaknesses, outcomes, threats", "Systems, work, opportunities, targets"], answer: "Strengths, weaknesses, opportunities, threats", explanation: "SWOT analyses internal strengths and weaknesses plus external opportunities and threats." },
+
+  // AIS2043
+  { subject: "AIS2043", chapter: "Chapter 1", question: "The main purpose of an accounting information system is to…", choices: ["Collect, process, store and report accounting information", "Design advertisements", "Audit the government budget", "Manage employee leave"], answer: "Collect, process, store and report accounting information", explanation: "An AIS turns business transactions into useful financial information for decision-making." },
+  { subject: "AIS2043", chapter: "Chapter 5", question: "Which control best prevents unauthorised access to an accounting system?", choices: ["User IDs and passwords", "A trial balance", "Straight-line depreciation", "A sales invoice"], answer: "User IDs and passwords", explanation: "Authentication controls limit system access to authorised users." },
+  { subject: "AIS2043", chapter: "Chapter 3", question: "In a relational database, a primary key…", choices: ["Uniquely identifies each record", "Links two tables together", "Stores the largest value", "Encrypts the database"], answer: "Uniquely identifies each record", explanation: "A primary key is a field that is unique for every record in a table." },
+  { subject: "AIS2043", chapter: "Chapter 4", question: "Which document is created when a customer places an order?", choices: ["Sales order", "Purchase order", "Goods received note", "Bank statement"], answer: "Sales order", explanation: "The sales order records the customer's request and starts the sales cycle." },
+  { subject: "AIS2043", chapter: "Chapter 2", question: "E-commerce is best defined as…", choices: ["Buying and selling goods or services over electronic networks", "Keeping records in a paper ledger", "Employing staff through an agency", "Preparing financial statements"], answer: "Buying and selling goods or services over electronic networks", explanation: "E-commerce covers commercial transactions conducted electronically, usually over the internet." },
+  { subject: "AIS2043", chapter: "Chapter 1", question: "What does ERP stand for?", choices: ["Enterprise Resource Planning", "Electronic Reporting Process", "External Revenue Procedure", "Enterprise Reconciliation Plan"], answer: "Enterprise Resource Planning", explanation: "ERP systems integrate core business functions such as accounting, inventory, and human resources." },
+  { subject: "AIS2043", chapter: "Chapter 4", question: "Which document is sent by a supplier to request payment?", choices: ["Invoice", "Purchase order", "Goods received note", "Remittance advice"], answer: "Invoice", explanation: "The supplier's invoice states the amount due for goods or services supplied." },
+  { subject: "AIS2043", chapter: "Chapter 5", question: "Which is a detective control?", choices: ["Bank reconciliation", "A locked server room", "Employee background checks", "A password policy"], answer: "Bank reconciliation", explanation: "Detective controls find errors or fraud after they occur; the others are preventive." },
+  { subject: "AIS2043", chapter: "Chapter 3", question: "In database design, removing repeated data to reduce redundancy is called…", choices: ["Normalisation", "Encryption", "Indexing", "Backup"], answer: "Normalisation", explanation: "Normalisation organises tables to minimise duplication and maintain data integrity." },
+  { subject: "AIS2043", chapter: "Chapter 5", question: "A firewall is mainly used to…", choices: ["Block unauthorised network traffic", "Back up accounting data", "Print financial reports", "Calculate depreciation"], answer: "Block unauthorised network traffic", explanation: "A firewall filters incoming and outgoing network traffic based on security rules." },
+  { subject: "AIS2043", chapter: "Chapter 3", question: "What is the field called that uniquely identifies each record in a table?", choices: ["Primary key", "Foreign key", "Index", "Field name"], answer: "Primary key", explanation: "A primary key is unique for every record and cannot be null." },
+
+  // FIN1033
+  { subject: "FIN1033", chapter: "Chapter 1", question: "At a positive interest rate, RM100 received today is worth ______ RM100 received in one year.", choices: ["More than", "Less than", "Exactly the same as", "Cannot be compared with"], answer: "More than", explanation: "Money today can be invested to earn interest, so it has a higher future value." },
+  { subject: "FIN1033", chapter: "Chapter 4", question: "Under the NPV rule, a project should be accepted if its NPV is…", choices: ["Greater than zero", "Equal to zero", "Less than zero", "Equal to the initial cost"], answer: "Greater than zero", explanation: "A positive NPV means the project adds value after covering the required return." },
+  { subject: "FIN1033", chapter: "Chapter 2", question: "Which is a source of long-term finance?", choices: ["Ordinary share capital", "Trade payables", "Bank overdraft", "Accrued wages"], answer: "Ordinary share capital", explanation: "Share capital is permanent long-term finance; the other items are short-term liabilities." },
+  { subject: "FIN1033", chapter: "Chapter 4", question: "Capital budgeting is the process of…", choices: ["Evaluating long-term investment projects", "Preparing the daily cash book", "Paying suppliers", "Recording petty cash"], answer: "Evaluating long-term investment projects", explanation: "Capital budgeting decides which long-term projects to invest in and how to finance them." },
+  { subject: "FIN1033", chapter: "Chapter 3", question: "If a bond's coupon rate is lower than the market's required return, the bond will trade at…", choices: ["A discount", "A premium", "Par value", "No price"], answer: "A discount", explanation: "Investors pay less than par because the coupon is below what the market requires." },
+  { subject: "FIN1033", chapter: "Chapter 1", question: "If you invest RM1,000 at 10% simple interest for 2 years, what is the total interest?", choices: ["RM200", "RM100", "RM220", "RM1,200"], answer: "RM200", explanation: "Simple interest = 1,000 × 10% × 2 = RM200." },
+  { subject: "FIN1033", chapter: "Chapter 4", question: "Which method calculates the time taken to recover an initial investment?", choices: ["Payback period", "Net present value", "Internal rate of return", "Profitability index"], answer: "Payback period", explanation: "The payback period counts how long it takes for cash inflows to equal the initial outlay." },
+  { subject: "FIN1033", chapter: "Chapter 4", question: "A company's cost of capital is 12%. A project has an IRR of 15%. Should it be accepted?", choices: ["Yes, because IRR is above the cost of capital", "No, because IRR is above the cost of capital", "Only if NPV is negative", "Cannot be determined"], answer: "Yes, because IRR is above the cost of capital", explanation: "When IRR exceeds the required return, the project is expected to add value." },
+  { subject: "FIN1033", chapter: "Chapter 2", question: "Working capital is best defined as…", choices: ["Current assets minus current liabilities", "Total assets minus total liabilities", "Long-term debt plus equity", "Cash plus inventory"], answer: "Current assets minus current liabilities", explanation: "Working capital measures short-term liquidity available to run day-to-day operations." },
+  { subject: "FIN1033", chapter: "Chapter 2", question: "Which is a money-market instrument?", choices: ["Treasury bill", "Ordinary share", "Corporate bond", "Mortgage"], answer: "Treasury bill", explanation: "Treasury bills are short-term debt instruments traded in the money market." },
+  { subject: "FIN1033", chapter: "Chapter 1", question: "What is the present value of RM110 received in one year at a 10% discount rate?", choices: ["RM100", "RM110", "RM121", "RM99"], answer: "RM100", explanation: "PV = 110 ÷ 1.10 = RM100." },
+
+  // MPU2222
+  { subject: "MPU2222", chapter: "Chapter 1", question: "Which is an example of non-verbal communication?", choices: ["Facial expression", "Email", "Telephone conversation", "Written report"], answer: "Facial expression", explanation: "Non-verbal communication uses body language, gestures, and facial expressions rather than words." },
+  { subject: "MPU2222", chapter: "Chapter 2", question: "Active listening involves…", choices: ["Paraphrasing and asking clarifying questions", "Interrupting to give your opinion", "Thinking about your reply while the other person speaks", "Changing the subject quickly"], answer: "Paraphrasing and asking clarifying questions", explanation: "Active listening means fully concentrating, understanding, and responding to the speaker." },
+  { subject: "MPU2222", chapter: "Chapter 4", question: "Which conflict-handling style tries to satisfy both parties' concerns?", choices: ["Collaborating", "Avoiding", "Competing", "Accommodating"], answer: "Collaborating", explanation: "Collaborating seeks a win-win solution that addresses both parties' needs." },
+  { subject: "MPU2222", chapter: "Chapter 2", question: "Feedback is…", choices: ["A response that helps the sender judge how well the message was understood", "A type of noise", "The same as encoding", "A channel of communication"], answer: "A response that helps the sender judge how well the message was understood", explanation: "Feedback closes the communication loop and lets the sender adjust the message." },
+  { subject: "MPU2222", chapter: "Chapter 3", question: "Which is a barrier to effective communication?", choices: ["Noise", "Clear language", "Active listening", "Feedback"], answer: "Noise", explanation: "Noise is any interference that distorts or blocks the message." },
+  { subject: "MPU2222", chapter: "Chapter 1", question: "The process of converting a message into words or symbols is called…", choices: ["Encoding", "Decoding", "Feedback", "Noise"], answer: "Encoding", explanation: "The sender encodes an idea into a message; the receiver decodes it." },
+  { subject: "MPU2222", chapter: "Chapter 1", question: "Which communication channel is usually the richest?", choices: ["Face-to-face conversation", "Email", "Formal report", "Notice board"], answer: "Face-to-face conversation", explanation: "Face-to-face communication gives immediate feedback and multiple cues such as tone and body language." },
+  { subject: "MPU2222", chapter: "Chapter 2", question: "The Johari Window is used to improve…", choices: ["Self-awareness and interpersonal understanding", "Statistical sampling", "Financial reporting", "Database security"], answer: "Self-awareness and interpersonal understanding", explanation: "The Johari Window maps what you and others know about you to build openness and trust." },
+  { subject: "MPU2222", chapter: "Chapter 4", question: "An assertive response is one that…", choices: ["States your needs clearly while respecting others", "Avoids conflict at all costs", "Attacks the other person", "Ignores the issue"], answer: "States your needs clearly while respecting others", explanation: "Assertiveness balances standing up for yourself with respect for the other person." },
+  { subject: "MPU2222", chapter: "Chapter 2", question: "Which is an example of an open question?", choices: ["What made you choose that approach?", "Did you finish the report?", "Is the meeting at 3 pm?", "Do you agree?"], answer: "What made you choose that approach?", explanation: "Open questions invite explanation rather than a yes/no answer." },
+  { subject: "MPU2222", chapter: "Chapter 1", question: "What is the receiver's process of interpreting a message called?", choices: ["Decoding", "Encoding", "Feedback", "Noise"], answer: "Decoding", explanation: "Decoding is how the receiver translates the symbols back into meaning." },
+
+  // STA2023
+  { subject: "STA2023", chapter: "Chapter 3", question: "Which measure of central tendency is most affected by extreme outliers?", choices: ["Mean", "Median", "Mode", "Quartile"], answer: "Mean", explanation: "The mean uses every value, so an extreme outlier can pull it far from the centre." },
+  { subject: "STA2023", chapter: "Chapter 4", question: "The probability of an event that is certain to happen is…", choices: ["1", "0", "0.5", "-1"], answer: "1", explanation: "Probability ranges from 0 to 1; a certain event has probability 1." },
+  { subject: "STA2023", chapter: "Chapter 2", question: "A histogram is used to show…", choices: ["The distribution of numerical data", "The relationship between two categorical variables", "A process flow", "An organisational chart"], answer: "The distribution of numerical data", explanation: "A histogram groups numerical data into bins and shows the shape of its distribution." },
+  { subject: "STA2023", chapter: "Chapter 7", question: "In hypothesis testing, the null hypothesis usually states that…", choices: ["There is no effect or no difference", "There is a large effect", "The sample is biased", "The alternative hypothesis is true"], answer: "There is no effect or no difference", explanation: "The null hypothesis is the default claim of no change, which the test tries to reject." },
+  { subject: "STA2023", chapter: "Chapter 3", question: "Which is a measure of dispersion?", choices: ["Standard deviation", "Mean", "Median", "Mode"], answer: "Standard deviation", explanation: "Standard deviation measures how spread out the data are around the mean." },
+  { subject: "STA2023", chapter: "Chapter 3", question: "What is the median of 3, 7, 9, 12, 15?", choices: ["9", "7", "12", "15"], answer: "9", explanation: "With five ordered values, the median is the middle value: 9." },
+  { subject: "STA2023", chapter: "Chapter 6", question: "Which sampling method gives every member of the population an equal chance of selection?", choices: ["Simple random sampling", "Quota sampling", "Convenience sampling", "Judgemental sampling"], answer: "Simple random sampling", explanation: "Simple random sampling selects from the whole population with equal probability." },
+  { subject: "STA2023", chapter: "Chapter 8", question: "A correlation coefficient of -0.9 indicates…", choices: ["A strong negative linear relationship", "A weak positive relationship", "No relationship", "A calculation error"], answer: "A strong negative linear relationship", explanation: "Values close to -1 show a strong negative linear association." },
+  { subject: "STA2023", chapter: "Chapter 4", question: "If P(A) = 0.3 and P(B) = 0.4, and A and B are mutually exclusive, what is P(A or B)?", choices: ["0.7", "0.12", "0.1", "1.0"], answer: "0.7", explanation: "For mutually exclusive events, P(A or B) = P(A) + P(B) = 0.3 + 0.4 = 0.7." },
+  { subject: "STA2023", chapter: "Chapter 2", question: "Which graph is best for showing the relationship between two numerical variables?", choices: ["Scatter plot", "Pie chart", "Bar chart", "Histogram"], answer: "Scatter plot", explanation: "A scatter plot displays paired numerical values and any pattern between them." },
+  { subject: "STA2023", chapter: "Chapter 3", question: "What is the mode of 2, 2, 3, 4, 5?", choices: ["2", "3", "4", "5"], answer: "2", explanation: "The mode is the most frequent value, which is 2." }
+];
+
+/* Tutorials, in-class activities and exam-style questions */
+const EXTRA = [
+  // ACC2023 — revision exercise, quiz and tutorials
+  { subject: "ACC2023", chapter: "Revision", question: "What are uncredited cheques?", choices: ["Cheques deposited but not yet recorded in the bank statement", "Cheques issued but not yet presented", "Bank charges not in the cash book", "Standing orders paid by the bank"], answer: "Cheques deposited but not yet recorded in the bank statement", explanation: "Uncredited cheques have been deposited but the bank has not yet credited them.", detail: "In the bank reconciliation, add uncredited deposits to the bank statement balance." },
+  { subject: "ACC2023", chapter: "Chapter 4", question: "Credit notes issued by the business are recorded in which journal?", choices: ["Returns inwards journal", "Returns outwards journal", "Purchases journal", "Sales journal"], answer: "Returns inwards journal", explanation: "A credit note issued by the seller records a return inwards (sales return)." },
+  { subject: "ACC2023", chapter: "Chapter 5", question: "Under the perpetual inventory system, what is the entry for purchasing inventory for cash RM3,000?", choices: ["Dr Inventory RM3,000; Cr Cash RM3,000", "Dr Purchases RM3,000; Cr Cash RM3,000", "Dr Cash RM3,000; Cr Inventory RM3,000", "Dr Inventory RM3,000; Cr Accounts Payable RM3,000"], answer: "Dr Inventory RM3,000; Cr Cash RM3,000", explanation: "Perpetual inventory records inventory at purchase, so debit Inventory and credit Cash." },
+  { subject: "ACC2023", chapter: "Chapter 5", question: "Sold merchandise costing RM2,000 for RM3,500 on credit under perpetual inventory. What is the correct entry?", choices: ["Dr AR RM3,500; Cr Sales RM3,500 only", "Dr COGS RM2,000; Cr Inventory RM2,000 only", "Dr AR RM3,500; Cr Sales RM3,500 AND Dr COGS RM2,000; Cr Inventory RM2,000", "Dr Cash RM3,500; Cr Sales RM3,500"], answer: "Dr AR RM3,500; Cr Sales RM3,500 AND Dr COGS RM2,000; Cr Inventory RM2,000", explanation: "Perpetual inventory needs both the sale entry and the cost-of-goods-sold entry." },
+  { subject: "ACC2023", chapter: "Chapter 6", question: "Bank charges appear on the bank statement but not in the cash book. What is the correcting entry?", choices: ["Dr Bank Charges; Cr Bank", "Dr Bank; Cr Bank Charges", "Dr Cash; Cr Bank Charges", "No entry is needed"], answer: "Dr Bank Charges; Cr Bank", explanation: "The cash book bank balance is too high, so credit Bank and debit the expense." },
+  { subject: "ACC2023", chapter: "Chapter 5", question: "During rising prices, which inventory method gives the lowest cost of goods sold and the highest net income?", choices: ["FIFO", "LIFO", "Weighted average", "Specific identification"], answer: "FIFO", explanation: "FIFO uses older, cheaper costs first, leaving higher-cost inventory and lower COGS." },
+  { subject: "ACC2023", chapter: "Chapter 6", question: "Cash book debit balance RM2,470; unpresented cheques RM858; bank statement credit balance RM1,198. What are the deposits not yet credited?", choices: ["RM4,526", "RM3,668", "RM2,470", "RM1,198"], answer: "RM4,526", explanation: "2,470 + 1,198 + 858 = RM4,526 deposits not credited." },
+  { subject: "ACC2023", chapter: "Chapter 1", question: "The going concern assumption means…", choices: ["The entity will continue operating for the foreseeable future", "The entity will be liquidated soon", "All assets are recorded at market value", "Only cash transactions are recorded"], answer: "The entity will continue operating for the foreseeable future", explanation: "Going concern assumes no intention or need to liquidate or scale back significantly." },
+  { subject: "ACC2023", chapter: "Chapter 1", question: "Which statement best describes fair presentation under MFRS 101?", choices: ["Relevant, reliable, comparable and understandable information with additional disclosure when needed", "Only reporting the minimum legal information", "Reporting only cash flows", "Using any accounting policy without disclosure"], answer: "Relevant, reliable, comparable and understandable information with additional disclosure when needed", explanation: "Fair presentation requires applying MFRS and adding disclosure when compliance alone is insufficient." },
+  { subject: "ACC2023", chapter: "Chapter 3", question: "A machine costs RM120,000, has a residual value of RM12,000 and a 6-year life. What is the annual straight-line depreciation?", choices: ["RM18,000", "RM20,000", "RM12,000", "RM22,000"], answer: "RM18,000", explanation: "(120,000 − 12,000) ÷ 6 = RM18,000." },
+  { subject: "ACC2023", chapter: "Chapter 3", question: "An asset costs RM80,000 and is depreciated at 25% reducing balance. What is the year-2 depreciation?", choices: ["RM15,000", "RM20,000", "RM25,000", "RM10,000"], answer: "RM15,000", explanation: "Year 1 = 20,000; carrying amount 60,000; year 2 = 60,000 × 25% = RM15,000." },
+  { subject: "ACC2023", chapter: "Chapter 3", question: "Cost RM150,000, residual RM30,000, total output 60,000 units. Year 1 output is 10,000 units. What is the depreciation?", choices: ["RM20,000", "RM25,000", "RM30,000", "RM15,000"], answer: "RM20,000", explanation: "(150,000 − 30,000) ÷ 60,000 = RM2 per unit; 10,000 × RM2 = RM20,000." },
+  { subject: "ACC2023", chapter: "Chapter 3", question: "An asset costs RM100,000, depreciated at 40% reducing balance. After 2 years it is sold for RM42,000. What is the gain or loss?", choices: ["Gain RM6,000", "Loss RM6,000", "Gain RM42,000", "No gain or loss"], answer: "Gain RM6,000", explanation: "Year 1 dep 40,000; year 2 dep 24,000; carrying amount 36,000; sale 42,000 → gain 6,000." },
+  { subject: "ACC2023", chapter: "Chapter 5", question: "A purchase of RM1,410 was entered in B. Roy's account instead of A. Ray's account. What is the correcting entry?", choices: ["Dr A. Ray RM1,410; Cr B. Roy RM1,410", "Dr B. Roy RM1,410; Cr A. Ray RM1,410", "Dr Purchases RM1,410; Cr A. Ray RM1,410", "Dr A. Ray RM1,410; Cr Purchases RM1,410"], answer: "Dr A. Ray RM1,410; Cr B. Roy RM1,410", explanation: "Remove the wrong debit from B. Roy and put it in the correct account, A. Ray." },
+
+  // ACC2033 — mock exam and tutorials
+  { subject: "ACC2033", chapter: "Mock exam", question: "Which is a characteristic of a learning organisation?", choices: ["Continuous improvement and knowledge sharing", "Centralised decision-making only", "Avoiding change", "Rewarding secrecy"], answer: "Continuous improvement and knowledge sharing", explanation: "A learning organisation adapts through continuous learning and shared knowledge." },
+  { subject: "ACC2033", chapter: "Mock exam", question: "Which management function involves assigning tasks and resources?", choices: ["Organising", "Planning", "Controlling", "Leading"], answer: "Organising", explanation: "Organising arranges tasks, people and resources to carry out the plan." },
+  { subject: "ACC2033", chapter: "Mock exam", question: "A mission statement primarily states…", choices: ["The organisation's purpose and reason for existence", "The profit for the year", "The marketing budget", "The organisational chart"], answer: "The organisation's purpose and reason for existence", explanation: "A mission explains why the organisation exists and what it does." },
+  { subject: "ACC2033", chapter: "Mock exam", question: "Which is a preventive internal control?", choices: ["Segregation of duties", "Monthly bank reconciliation", "Internal audit", "Stock count after a loss"], answer: "Segregation of duties", explanation: "Preventive controls stop errors or fraud before they happen; segregation of duties does that." },
+  { subject: "ACC2033", chapter: "Mock exam", question: "In the BCG matrix, a business unit with high market share and high market growth is a…", choices: ["Star", "Cash cow", "Question mark", "Dog"], answer: "Star", explanation: "Stars have high share in a growing market and usually need investment to grow." },
+  { subject: "ACC2033", chapter: "Mock exam", question: "Power that comes from a person's expertise is called…", choices: ["Expert power", "Legitimate power", "Coercive power", "Reward power"], answer: "Expert power", explanation: "Expert power is based on knowledge, skill or experience that others respect." },
+  { subject: "ACC2033", chapter: "Mock exam", question: "Which conflict-handling style seeks a win-win outcome?", choices: ["Collaboration", "Avoidance", "Accommodation", "Competition"], answer: "Collaboration", explanation: "Collaboration addresses both parties' concerns to find a mutually beneficial solution." },
+  { subject: "ACC2033", chapter: "Mock exam", question: "Which communication channel gives immediate feedback?", choices: ["Face-to-face conversation", "Email", "Memos", "Formal report"], answer: "Face-to-face conversation", explanation: "Face-to-face allows instant verbal and nonverbal feedback." },
+  { subject: "ACC2033", chapter: "Mock exam", question: "In Herzberg's theory, achievement is a…", choices: ["Motivator", "Hygiene factor", "Dissatisfier", "Maintenance factor"], answer: "Motivator", explanation: "Achievement, recognition and responsibility are motivators that create satisfaction." },
+  { subject: "ACC2033", chapter: "Mock exam", question: "Which ethical approach applies universal moral principles?", choices: ["Universalism", "Egoism", "Relativism", "Utilitarianism"], answer: "Universalism", explanation: "Universalism holds that the same moral rules apply to everyone, everywhere." },
+  { subject: "ACC2033", chapter: "Chapter 2", question: "Rising travel costs affecting Tourism Malaysia is which PESTEL factor?", choices: ["Economic", "Political", "Technological", "Legal"], answer: "Economic", explanation: "Travel costs are an economic factor that affects demand and profitability." },
+  { subject: "ACC2033", chapter: "Chapter 2", question: "The electric vehicle industry is currently in which life-cycle stage?", choices: ["Growth", "Introduction", "Maturity", "Decline"], answer: "Growth", explanation: "EV sales are rising quickly with new competitors and investment, which is characteristic of growth." },
+  { subject: "ACC2033", chapter: "Chapter 2", question: "Why do running-shoe suppliers usually have low bargaining power?", choices: ["Standard materials and many alternative suppliers", "They own the brand", "There are no substitutes", "Buyers cannot switch"], answer: "Standard materials and many alternative suppliers", explanation: "When materials are standard and suppliers are plentiful, buyers can switch easily." },
+  { subject: "ACC2033", chapter: "Chapter 2", question: "In the value chain, which activities usually create the greatest value for a brand like Nestlé?", choices: ["Branding, advertising and product development", "Basic assembly", "Storage only", "Raw-material transport only"], answer: "Branding, advertising and product development", explanation: "Differentiated, knowledge-intensive activities such as branding and product development often create the most value." },
+  { subject: "ACC2033", chapter: "Chapter 6", question: "The same staff member receives stock, records it and approves stock write-offs. Which control is missing?", choices: ["Segregation of duties", "Physical security", "Authorisation", "Documentation"], answer: "Segregation of duties", explanation: "One person should not control receiving, recording and approval; that allows errors or fraud to be hidden." },
+
+  // AIS2043 — UBS exam topics
+  { subject: "AIS2043", chapter: "UBS", question: "What is the main purpose of a system backup?", choices: ["To recover data after loss or corruption", "To speed up data entry", "To delete old transactions", "To calculate profit"], answer: "To recover data after loss or corruption", explanation: "A backup preserves a recoverable copy of the data and system state.", detail: "Back up daily after transactions and before year-end closing." },
+  { subject: "AIS2043", chapter: "UBS", question: "When should a backup be performed?", choices: ["Daily after transactions and before year-end close", "Only once a year", "Only when the computer is new", "Never during the accounting cycle"], answer: "Daily after transactions and before year-end close", explanation: "Frequent backups limit data loss; a backup before closing protects the year-end process.", detail: "The exam asks for the two critical stages: regular/daily backup and backup before year-end closing." },
+  { subject: "AIS2043", chapter: "UBS", question: "What is the purpose of period 13?", choices: ["To enter adjustments after year-end before closing", "To record next year's sales", "To delete the trial balance", "To print the bank statement"], answer: "To enter adjustments after year-end before closing", explanation: "Period 13 is an extra period for year-end adjustments before the accounts are closed.", detail: "Transactions in periods 13–18 are carried forward as next year's periods 1–6." },
+  { subject: "AIS2043", chapter: "UBS", question: "What access does PIN 0 grant?", choices: ["Only the ADMIN user can access the batch", "All users can access the batch", "No one can access the batch", "Only the auditor can access the batch"], answer: "Only the ADMIN user can access the batch", explanation: "PIN 0 restricts the batch to the administrator.", detail: "Other PINs grant different access rights to batches; know the PIN 0 rule for the exam." },
+  { subject: "AIS2043", chapter: "UBS", question: "In the account code XXXX/XXX, what does the second part represent?", choices: ["The subsidiary or secondary account code", "The company registration number", "The transaction date", "The tax rate"], answer: "The subsidiary or secondary account code", explanation: "The format is primary account / secondary account, e.g. 3000/A01.", detail: "3000/000 is the control account; 3000/A01 and similar subsidiaries sum into it." },
+  { subject: "AIS2043", chapter: "UBS", question: "What is the purpose of creating batches?", choices: ["To group similar transactions like books of original entry", "To calculate depreciation", "To close the year", "To print the balance sheet"], answer: "To group similar transactions like books of original entry", explanation: "Batches group transactions for entry, review and posting, similar to journals." },
+  { subject: "AIS2043", chapter: "UBS", question: "At year-end, accumulated profit or loss is transferred to which special account?", choices: ["The P&L account (PA)", "The bank account", "The inventory account", "The sales account"], answer: "The P&L account (PA)", explanation: "Year-end processing transfers the accumulated result to the P&L special account PA." },
+  { subject: "AIS2043", chapter: "UBS", question: "Transactions entered in periods 13–18 are carried forward as…", choices: ["Next year's periods 1–6", "This year's period 1–6", "Period 0", "They are deleted"], answer: "Next year's periods 1–6", explanation: "The extra periods 13–18 become the first six periods of the next financial year." },
+  { subject: "AIS2043", chapter: "UBS", question: "Which set of reports can be printed directly from UBS?", choices: ["Trial Balance, P&L, Balance Sheet and ledgers", "Only the bank statement", "Only the sales invoice", "Only the payroll report"], answer: "Trial Balance, P&L, Balance Sheet and ledgers", explanation: "UBS produces the standard financial reports, including the trial balance, P&L, balance sheet and ledgers." },
+  { subject: "AIS2043", chapter: "UBS", question: "Which modules are included in Access UBS?", choices: ["Accounting and inventory", "Accounting and payroll only", "Inventory and payroll only", "Tax and auditing only"], answer: "Accounting and inventory", explanation: "Access UBS covers accounting and inventory modules." },
+  { subject: "AIS2043", chapter: "UBS", question: "A transaction is entered without a department/project code. What is the effect?", choices: ["It becomes general and cannot be recalled in departmental reports", "It is automatically deleted", "It is posted twice", "It changes the financial year"], answer: "It becomes general and cannot be recalled in departmental reports", explanation: "Departmental reporting depends on the department/project code; without it the transaction is not allocated." },
+  { subject: "AIS2043", chapter: "UBS", question: "Which is a preventive access control in UBS?", choices: ["User IDs, passwords and PINs", "Monthly bank reconciliation", "Year-end closing", "Printing a trial balance"], answer: "User IDs, passwords and PINs", explanation: "Authentication and access rights prevent unauthorised users from entering or changing data." },
+
+  // FIN1033 — investment criteria, cost of capital and TVM
+  { subject: "FIN1033", chapter: "Investment criteria", question: "Using the profitability index (PI), a project should be accepted when…", choices: ["PI > 1", "PI < 1", "PI = 0", "PI is negative"], answer: "PI > 1", explanation: "PI = PV of inflows ÷ initial outlay; above 1 means the project adds value.", detail: "PI and NPV always agree for independent projects: NPV > 0 ⇔ PI > 1." },
+  { subject: "FIN1033", chapter: "Investment criteria", question: "The internal rate of return (IRR) is the discount rate that…", choices: ["Makes NPV equal to zero", "Maximises payback", "Equals the accounting profit", "Makes PI equal to zero"], answer: "Makes NPV equal to zero", explanation: "IRR is the break-even discount rate where the present value of inflows equals the outlay.", detail: "Accept if IRR > required return. IRR can have multiple answers when cash-flow signs change." },
+  { subject: "FIN1033", chapter: "Investment criteria", question: "For mutually exclusive projects, which criterion should decide?", choices: ["Highest NPV", "Highest IRR", "Shortest payback", "Highest PI"], answer: "Highest NPV", explanation: "NPV measures the increase in shareholder wealth in ringgit, so it is the best choice for mutually exclusive projects." },
+  { subject: "FIN1033", chapter: "Investment criteria", question: "Under capital rationing, projects should generally be ranked by…", choices: ["Profitability index", "Payback period", "Accounting rate of return", "Initial outlay only"], answer: "Profitability index", explanation: "PI ranks projects by value created per ringgit of scarce capital." },
+  { subject: "FIN1033", chapter: "Investment criteria", question: "What is the main weakness of the payback period?", choices: ["It ignores the time value of money and cash flows after payback", "It is too difficult to calculate", "It always rejects good projects", "It uses discounted cash flows"], answer: "It ignores the time value of money and cash flows after payback", explanation: "Payback focuses on recovery speed, not value or later cash flows." },
+  { subject: "FIN1033", chapter: "Investment criteria", question: "NPV and IRR disagree on two mutually exclusive projects. Which should you follow?", choices: ["NPV, because it measures shareholder wealth", "IRR, because it is a percentage", "Payback, because it is simple", "The project with the lower outlay"], answer: "NPV, because it measures shareholder wealth", explanation: "NPV directly measures the change in value and avoids IRR's scale and reinvestment problems." },
+  { subject: "FIN1033", chapter: "Investment criteria", question: "If a project has NPV = 0, what must be true?", choices: ["PI = 1 and IRR = required return", "PI = 0 and IRR = 0", "PI > 1 and IRR < required return", "The project should always be rejected"], answer: "PI = 1 and IRR = required return", explanation: "Zero NPV means the project earns exactly the required return, so PI is 1 and IRR equals the discount rate." },
+  { subject: "FIN1033", chapter: "Cost of capital", question: "What is the WACC formula?", choices: ["Weight of debt × after-tax cost of debt + weight of equity × cost of equity", "Cost of debt + cost of equity", "Cost of equity ÷ cost of debt", "Total debt ÷ total assets"], answer: "Weight of debt × after-tax cost of debt + weight of equity × cost of equity", explanation: "WACC weights each source by its market-value proportion, using the after-tax cost of debt.", detail: "After-tax cost of debt = before-tax rate × (1 − tax rate), because interest is tax-deductible." },
+  { subject: "FIN1033", chapter: "Cost of capital", question: "Which three are major credit-rating agencies?", choices: ["Moody's, S&P and Fitch", "Deloitte, PwC and EY", "Maybank, CIMB and RHB", "NYSE, Nasdaq and Bursa"], answer: "Moody's, S&P and Fitch", explanation: "Moody's, Standard & Poor's and Fitch are the three main rating agencies." },
+  { subject: "FIN1033", chapter: "Stocks", question: "Why is preferred stock considered a hybrid security?", choices: ["It has a fixed dividend like debt but no fixed maturity and represents ownership", "It always pays variable dividends", "It is secured by assets like a bond", "It gives no voting rights at all"], answer: "It has a fixed dividend like debt but no fixed maturity and represents ownership", explanation: "Preferred stock combines a debt-like fixed return with equity-like ownership and no maturity." },
+  { subject: "FIN1033", chapter: "Stocks", question: "Which is an example of an agency cost?", choices: ["Managers spending on perks instead of maximising shareholder value", "Paying interest to bondholders", "Paying a dividend to shareholders", "Buying inventory for resale"], answer: "Managers spending on perks instead of maximising shareholder value", explanation: "Agency costs arise when managers' interests diverge from shareholders' interests." },
+  { subject: "FIN1033", chapter: "Time value", question: "What is the future value of RM1,320 at 5% for 4 years?", choices: ["RM1,604.47", "RM1,584.00", "RM1,650.00", "RM1,540.00"], answer: "RM1,604.47", explanation: "1,320 × 1.05^4 = RM1,604.47." },
+  { subject: "FIN1033", chapter: "Time value", question: "What is the present value of RM1,000 received in 5 years at 10%?", choices: ["RM620.92", "RM650.00", "RM1,610.51", "RM500.00"], answer: "RM620.92", explanation: "1,000 ÷ 1.10^5 = RM620.92." },
+  { subject: "FIN1033", chapter: "Time value", question: "A card charges 1.5% per month. What is the effective annual rate?", choices: ["19.56%", "18.00%", "1.50%", "16.08%"], answer: "19.56%", explanation: "EAR = (1.015)^12 − 1 = 19.56%." },
+
+  // MPU2222 — chapters 1–8
+  { subject: "MPU2222", chapter: "Chapter 2", question: "A high-context culture relies more on…", choices: ["Implicit cues, shared understanding and nonverbal context", "Explicit written instructions only", "Legal contracts for every message", "Numbers instead of words"], answer: "Implicit cues, shared understanding and nonverbal context", explanation: "High-context communication depends on relationships, situation and shared background." },
+  { subject: "MPU2222", chapter: "Chapter 2", question: "A low-context culture tends to value…", choices: ["Direct, explicit verbal messages", "Silence and implication", "Only nonverbal cues", "Shared family history"], answer: "Direct, explicit verbal messages", explanation: "Low-context cultures expect meaning to be stated clearly in words." },
+  { subject: "MPU2222", chapter: "Chapter 3", question: "Proxemics is the study of…", choices: ["How people use space and distance", "How people use time", "Voice pitch", "Facial expressions"], answer: "How people use space and distance", explanation: "Proxemics concerns personal space and the distance people keep when communicating." },
+  { subject: "MPU2222", chapter: "Chapter 5", question: "Which is a maintenance role in a group?", choices: ["Encouraging and harmonising", "Initiating ideas", "Giving information", "Evaluating proposals"], answer: "Encouraging and harmonising", explanation: "Maintenance roles build relationships and keep the group working together." },
+  { subject: "MPU2222", chapter: "Chapter 6", question: "Which is the first stage of an interview?", choices: ["Opening", "Information exchange", "Closing", "Evaluation"], answer: "Opening", explanation: "The interview opens with greetings and rapport-building before information exchange." },
+  { subject: "MPU2222", chapter: "Chapter 7", question: "Which channel is best for an urgent, complex discussion?", choices: ["Video call or face-to-face meeting", "A notice board", "A formal letter", "A one-line email"], answer: "Video call or face-to-face meeting", explanation: "Rich channels allow immediate feedback and clarify complex or sensitive issues." },
+  { subject: "MPU2222", chapter: "Chapter 8", question: "A listener does not understand a specialist term. Which barrier is this?", choices: ["Jargon", "Physical noise", "Cultural bias", "Emotional noise"], answer: "Jargon", explanation: "Jargon is specialised language that the receiver may not understand." },
+  { subject: "MPU2222", chapter: "Chapter 2", question: "In the Johari Window, the blind area is…", choices: ["Known to others but not to yourself", "Known to you and others", "Unknown to you and others", "Known to you but not others"], answer: "Known to others but not to yourself", explanation: "The blind area contains things others see in you that you do not see in yourself." },
+
+  // STA2023 — descriptive statistics and probability
+  { subject: "STA2023", chapter: "Chapter 3", question: "What is the mean of 3, 5, 4, 6, 2, 7, 5, 4?", choices: ["4.5", "4.0", "5.0", "4.75"], answer: "4.5", explanation: "Sum = 36; 36 ÷ 8 = 4.5." },
+  { subject: "STA2023", chapter: "Chapter 3", question: "A student scores 80 (20%), 70 (30%) and 85 (50%). What is the weighted mean?", choices: ["79.5", "78.3", "80.0", "81.5"], answer: "79.5", explanation: "80×0.2 + 70×0.3 + 85×0.5 = 16 + 21 + 42.5 = 79.5." },
+  { subject: "STA2023", chapter: "Chapter 3", question: "What is the median of 25, 31, 22, 28, 35, 26, 30, 24, 29?", choices: ["28", "29", "27", "30"], answer: "28", explanation: "Ordered: 22, 24, 25, 26, 28, 29, 30, 31, 35; the middle value is 28." },
+  { subject: "STA2023", chapter: "Chapter 3", question: "What is the range of 35, 42, 50, 38, 60, 45, 55?", choices: ["25", "20", "30", "35"], answer: "25", explanation: "Range = highest − lowest = 60 − 35 = 25." },
+  { subject: "STA2023", chapter: "Chapter 3", question: "For the population 4, 6, 8, 10, 12, what is the population variance?", choices: ["8", "10", "6.4", "2.83"], answer: "8", explanation: "Mean = 8; squared deviations sum to 40; 40 ÷ 5 = 8." },
+  { subject: "STA2023", chapter: "Chapter 3", question: "For the population 4, 6, 8, 10, 12, what is the population standard deviation?", choices: ["2.83", "8", "3.16", "2.24"], answer: "2.83", explanation: "√8 ≈ 2.83." },
+  { subject: "STA2023", chapter: "Chapter 3", question: "For the sample 12, 15, 18, 20, 15, what is the sample variance?", choices: ["9.5", "7.6", "8.0", "3.08"], answer: "9.5", explanation: "Mean = 16; squared deviations sum to 38; 38 ÷ (5−1) = 9.5." },
+  { subject: "STA2023", chapter: "Chapter 3", question: "For the sample 12, 15, 18, 20, 15, what is the sample standard deviation?", choices: ["3.08", "9.5", "2.76", "4.00"], answer: "3.08", explanation: "√9.5 ≈ 3.08." },
+  { subject: "STA2023", chapter: "Chapter 5", question: "A bank receives 3 applications per hour on average. Using Poisson, what is P(X = 4)?", choices: ["0.168", "0.224", "0.100", "0.195"], answer: "0.168", explanation: "P(X=4) = e^−3 × 3^4 ÷ 4! ≈ 0.168." },
+  { subject: "STA2023", chapter: "Chapter 5", question: "A bookstore sells 2.5 books per day on average. What is P(X = 2)?", choices: ["0.257", "0.300", "0.205", "0.125"], answer: "0.257", explanation: "P(X=2) = e^−2.5 × 2.5^2 ÷ 2! ≈ 0.257." },
+  { subject: "STA2023", chapter: "Chapter 5", question: "A road has 0.8 accidents per month on average. What is P(X = 1)?", choices: ["0.359", "0.449", "0.800", "0.200"], answer: "0.359", explanation: "P(X=1) = e^−0.8 × 0.8 ≈ 0.359." },
+  { subject: "STA2023", chapter: "Chapter 5", question: "A binomial variable has n = 8 and p = 0.05. What is P(X ≤ 1)?", choices: ["0.943", "0.663", "0.057", "0.337"], answer: "0.943", explanation: "P(X=0) + P(X=1) ≈ 0.663 + 0.279 = 0.943." }
+];
+
+const BANK = SEED.concat(EXTRA);
+
+/* ------------------------------------------------------------------ */
+/* Storage & helpers                                                   */
+/* ------------------------------------------------------------------ */
+const STORAGE_KEY = "studySprint.v1";
+let storageOk = true;
+
+function defaultStore() {
+  return { xp: 0, streak: 0, lastDay: null, answers: {}, imported: [], soundOn: true };
+}
+
+function loadStore() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return defaultStore();
+    const data = JSON.parse(raw);
+    return Object.assign(defaultStore(), data);
+  } catch (e) {
+    storageOk = false;
+    return defaultStore();
+  }
+}
+
+function saveStore() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+  } catch (e) {
+    storageOk = false;
+    const warning = document.getElementById("storageWarning");
+    if (warning) warning.classList.remove("hidden");
+  }
+}
+
+let store = loadStore();
+
+function esc(value) {
+  return String(value).replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+}
+
+function shuffle(items) {
+  const copy = items.slice();
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function qid(q) {
+  const source = q.subject + "|" + q.question;
+  let hash = 5381;
+  for (let i = 0; i < source.length; i++) {
+    hash = ((hash << 5) + hash + source.charCodeAt(i)) >>> 0;
+  }
+  return hash.toString(36);
+}
+
+function prepare(q) {
+  return Object.assign({}, q, { answer: String(q.answer) });
+}
+
+function allQuestions() {
+  const map = new Map();
+  for (const q of BANK.concat(store.imported)) {
+    if (!Array.isArray(q.choices) || !q.choices.length) continue;
+    map.set(qid(q), prepare(q));
+  }
+  return Array.from(map.values());
+}
+
+function questionsFor(subject) {
+  return allQuestions().filter((q) => q.subject === subject);
+}
+
+function todayKey() {
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+
+function dayKey(offsetDays) {
+  const d = new Date(Date.now() + offsetDays * 86400000);
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+
+function effectiveStreak() {
+  if (!store.lastDay) return 0;
+  return (store.lastDay === todayKey() || store.lastDay === dayKey(-1)) ? store.streak : 0;
+}
+
+function touchStreak() {
+  const today = todayKey();
+  if (store.lastDay === today) return;
+  store.streak = store.lastDay === dayKey(-1) ? (store.streak || 0) + 1 : 1;
+  store.lastDay = today;
+}
+
+function normalizeSubject(raw) {
+  const value = String(raw || "").trim();
+  if (!value) return null;
+  const upper = value.toUpperCase();
+  if (SUBJECTS[upper]) return upper;
+  const byName = Object.keys(SUBJECTS).find((code) => SUBJECTS[code].name.toLowerCase() === value.toLowerCase());
+  if (byName) return byName;
+  const byPrefix = Object.keys(SUBJECTS).find((code) => upper.startsWith(code));
+  return byPrefix || null;
+}
+
+function isCorrect(q, value) {
+  return q.answer === value;
+}
+
+/* ------------------------------------------------------------------ */
+/* Sound                                                               */
+/* ------------------------------------------------------------------ */
+let audioCtx = null;
+
+function ensureAudio() {
+  if (!store.soundOn) return null;
+  if (!audioCtx) {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContext) return null;
+    audioCtx = new AudioContext();
+  }
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  return audioCtx;
+}
+
+function tone(freq, start, duration, type, volume) {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  const at = ctx.currentTime + start;
+  osc.type = type;
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(0.0001, at);
+  gain.gain.exponentialRampToValueAtTime(volume, at + 0.01);
+  gain.gain.exponentialRampToValueAtTime(0.0001, at + duration);
+  osc.connect(gain).connect(ctx.destination);
+  osc.start(at);
+  osc.stop(at + duration + 0.02);
+}
+
+function playCorrect() {
+  tone(660, 0, 0.1, "triangle", 0.14);
+  tone(880, 0.09, 0.14, "triangle", 0.12);
+}
+
+function playWrong() {
+  tone(220, 0, 0.14, "sine", 0.12);
+  tone(160, 0.12, 0.2, "sine", 0.1);
+}
+
+function updateSoundButtons() {
+  for (const button of document.querySelectorAll("[data-sound-toggle]")) {
+    button.textContent = store.soundOn ? "🔊" : "🔇";
+    button.title = store.soundOn ? "Sound on" : "Sound off";
+  }
+}
+
+function detailFor(q) {
+  if (q.detail) return q.detail;
+  const tips = EXAM_TIPS[q.subject];
+  return tips ? "Exam tip: " + tips[0] : "Review this topic in your notes.";
+}
+
+/* ------------------------------------------------------------------ */
+/* Screens                                                             */
+/* ------------------------------------------------------------------ */
+let session = null;
+let selected = null;
+let answered = false;
+
+function showScreen(name) {
+  for (const id of ["home", "quiz", "summary"]) {
+    document.getElementById(id).classList.toggle("hidden", id !== name);
+  }
+  window.scrollTo(0, 0);
+  if (name === "home") renderHome();
+}
+
+function renderHome() {
+  document.getElementById("streakStat").textContent = "🔥 " + effectiveStreak();
+  document.getElementById("xpStat").textContent = "⚡ " + (store.xp || 0) + " XP";
+  document.getElementById("storageWarning").classList.toggle("hidden", storageOk);
+
+  const grid = document.getElementById("subjectGrid");
+  grid.innerHTML = Object.keys(SUBJECTS).map((code) => {
+    const info = SUBJECTS[code];
+    const qs = questionsFor(code);
+    const learned = qs.filter((q) => store.answers[qid(q)] && store.answers[qid(q)].correct).length;
+    const pct = qs.length ? Math.round((learned / qs.length) * 100) : 0;
+    const disabled = qs.length === 0 ? " disabled" : "";
+    return `
+      <button class="subject-card" data-subject="${esc(code)}"${disabled}>
+        <div class="subject-top">
+          <div class="subject-emoji">${info.emoji}</div>
+          <div>
+            <div class="subject-code">${esc(code)}</div>
+            <div class="subject-name">${esc(info.name)}</div>
+          </div>
+        </div>
+        <div class="bar"><span style="width:${pct}%; background:${info.color}"></span></div>
+        <div class="subject-meta">
+          <span>${learned} / ${qs.length} learned</span>
+          <span>${qs.length ? "Quick 5 →" : "No questions yet"}</span>
+        </div>
+      </button>`;
+  }).join("");
+  updateSoundButtons();
+}
+
+/* ------------------------------------------------------------------ */
+/* Session                                                             */
+/* ------------------------------------------------------------------ */
+function pickQuestions(subject, count) {
+  let pool = allQuestions();
+  if (subject) pool = pool.filter((q) => q.subject === subject);
+
+  const scored = pool.map((q) => {
+    const record = store.answers[qid(q)];
+    let rank = 0;
+    if (!record) rank = 0;
+    else if (!record.correct) rank = 1;
+    else rank = 2;
+    return {
+      q: q,
+      rank: rank,
+      attempts: record ? record.attempts : 0,
+      lastSeen: record ? record.lastSeen : 0,
+      random: Math.random()
+    };
+  });
+
+  scored.sort((a, b) =>
+    a.rank - b.rank ||
+    a.attempts - b.attempts ||
+    a.lastSeen - b.lastSeen ||
+    a.random - b.random
+  );
+
+  return shuffle(scored.slice(0, count).map((item) => item.q));
+}
+
+function startSession(subject) {
+  const questions = pickQuestions(subject, 5);
+  if (!questions.length) {
+    alert("No questions for this subject yet. Add some with the import button.");
+    return;
+  }
+  session = { questions: questions, index: 0, correct: 0, xp: 0, subject: subject || null };
+  selected = null;
+  answered = false;
+  showScreen("quiz");
+  renderQuestion();
+}
+
+function currentQuestion() {
+  return session.questions[session.index];
+}
+
+function renderQuestion() {
+  const q = currentQuestion();
+  const total = session.questions.length;
+  document.getElementById("quizProgress").style.width = Math.round((session.index / total) * 100) + "%";
+  document.getElementById("quizCount").textContent = (session.index + 1) + "/" + total;
+
+  document.getElementById("quizSubject").textContent = q.subject + (q.chapter ? " · " + q.chapter : "");
+  document.getElementById("questionText").textContent = q.question;
+
+  const choicesEl = document.getElementById("choices");
+  const checkBtn = document.getElementById("checkBtn");
+  const nextBtn = document.getElementById("nextBtn");
+  const feedback = document.getElementById("feedback");
+
+  choicesEl.innerHTML = "";
+  feedback.className = "feedback hidden";
+  feedback.innerHTML = "";
+  nextBtn.classList.add("hidden");
+  checkBtn.classList.remove("hidden");
+  checkBtn.disabled = true;
+  selected = null;
+  answered = false;
+
+  for (const choice of shuffle(q.choices)) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "choice";
+    button.dataset.choice = choice;
+    button.textContent = choice;
+    choicesEl.appendChild(button);
+  }
+}
+
+function selectChoice(button) {
+  if (answered) return;
+  selected = button.dataset.choice;
+  for (const el of document.querySelectorAll("#choices .choice")) {
+    el.classList.toggle("selected", el === button);
+  }
+  document.getElementById("checkBtn").disabled = false;
+}
+
+function submitAnswer(value) {
+  if (answered || !session) return;
+  const q = currentQuestion();
+  const ok = isCorrect(q, value);
+  answered = true;
+  session.correct += ok ? 1 : 0;
+  const gained = ok ? 10 : 2;
+  session.xp += gained;
+  store.xp = (store.xp || 0) + gained;
+
+  const id = qid(q);
+  const previous = store.answers[id] || { attempts: 0, correct: false, lastSeen: 0 };
+  store.answers[id] = {
+    attempts: previous.attempts + 1,
+    correct: previous.correct || ok,
+    lastSeen: Date.now()
+  };
+  touchStreak();
+  saveStore();
+
+  const checkBtn = document.getElementById("checkBtn");
+  const nextBtn = document.getElementById("nextBtn");
+  const feedback = document.getElementById("feedback");
+  checkBtn.classList.add("hidden");
+  nextBtn.classList.remove("hidden");
+
+  for (const button of document.querySelectorAll("#choices .choice")) {
+    button.disabled = true;
+    if (isCorrect(q, button.dataset.choice)) button.classList.add("correct");
+    else if (button.dataset.choice === value) button.classList.add("wrong");
+  }
+
+  if (ok) playCorrect(); else playWrong();
+
+  feedback.className = "feedback " + (ok ? "good" : "bad");
+  feedback.innerHTML = `
+    <div class="headline">${ok ? "✅ Correct! +10 XP" : "❌ Not quite. +2 XP"}</div>
+    <div class="answer-line">Answer: <strong>${esc(q.answer)}</strong></div>
+    ${q.explanation ? `<div class="explanation">${esc(q.explanation)}</div>` : ""}
+    <button type="button" class="detail-toggle">More detail</button>
+    <div class="detail hidden" id="detailBox">${esc(detailFor(q))}</div>
+  `;
+  nextBtn.focus();
+}
+
+function nextQuestion() {
+  if (!session) return;
+  session.index += 1;
+  if (session.index >= session.questions.length) {
+    showSummary();
+  } else {
+    renderQuestion();
+  }
+}
+
+function showSummary() {
+  const total = session.questions.length;
+  const ratio = total ? session.correct / total : 0;
+  document.getElementById("summaryCorrect").textContent = session.correct + "/" + total;
+  document.getElementById("summaryXp").textContent = "+" + session.xp;
+  document.getElementById("summaryStreak").textContent = "🔥 " + effectiveStreak();
+  document.getElementById("summaryEmoji").textContent = ratio === 1 ? "🏆" : ratio >= 0.6 ? "🎉" : "💪";
+  document.getElementById("summaryTitle").textContent = ratio === 1 ? "Perfect sprint!" : ratio >= 0.6 ? "Sprint complete!" : "Keep going!";
+  document.getElementById("summarySubtitle").textContent = ratio === 1 ? "Five out of five. That’s a streak worth protecting." : "Every answer is saved. Another five is only two minutes away.";
+  showScreen("summary");
+}
+
+/* ------------------------------------------------------------------ */
+/* Import                                                              */
+/* ------------------------------------------------------------------ */
+const LLM_PROMPT = `You are creating study questions for a Duolingo-style quiz app.
+Return ONLY valid JSON (no markdown, no commentary) as an array of question objects.
+Each object must use this schema:
+{
+  "subject": "ACC2023",
+  "chapter": "Chapter 3",
+  "question": "Question text?",
+  "choices": ["A", "B", "C", "D"],
+  "answer": "A",
+  "explanation": "One or two sentences explaining why the answer is correct.",
+  "detail": "Optional longer explanation, worked steps, or an exam tip."
+}
+Rules:
+- subject must be one of: ACC2023, ACC2033, AIS2043, FIN1033, MPU2222, STA2023.
+- Every question must be multiple choice with exactly 4 choices.
+- "answer" must exactly match one of the choices.
+- Mix definitions, calculations, and short scenario questions.
+- Keep each question short enough for a 2-minute study sprint.
+- Base the questions on the notes or chapter I provide.
+- Do not include duplicate questions.`;
+
+function openImport() {
+  document.getElementById("importModal").classList.remove("hidden");
+  document.getElementById("importError").classList.add("hidden");
+  document.getElementById("importSuccess").classList.add("hidden");
+  document.getElementById("importText").focus();
+}
+
+function closeImport() {
+  document.getElementById("importModal").classList.add("hidden");
+}
+
+function parseImport(text) {
+  let source = String(text || "").trim();
+  if (!source) throw new Error("Paste some JSON first.");
+  source = source.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+
+  let data;
+  try {
+    data = JSON.parse(source);
+  } catch (e) {
+    const start = source.search(/[\[{]/);
+    const end = Math.max(source.lastIndexOf("]"), source.lastIndexOf("}"));
+    if (start === -1 || end <= start) throw new Error("Could not find a JSON array or object in the pasted text.");
+    try {
+      data = JSON.parse(source.slice(start, end + 1));
+    } catch (e2) {
+      throw new Error("That is not valid JSON. Check for missing commas, quotes, or brackets.");
+    }
+  }
+
+  const list = Array.isArray(data)
+    ? data
+    : (data && Array.isArray(data.questions) ? data.questions : (data && data.question ? [data] : null));
+  if (!list) throw new Error("Expected a JSON array, a single question object, or an object with a \"questions\" array.");
+  if (!list.length) throw new Error("The question list is empty.");
+
+  return list.map((raw, index) => {
+    const number = index + 1;
+    if (!raw || typeof raw !== "object") throw new Error("Question " + number + " is not an object.");
+    const subject = normalizeSubject(raw.subject);
+    if (!subject) throw new Error("Question " + number + ": unknown subject \"" + raw.subject + "\". Use one of: " + Object.keys(SUBJECTS).join(", ") + ".");
+    const question = String(raw.question || "").trim();
+    if (!question) throw new Error("Question " + number + ": missing \"question\" text.");
+    const explanation = String(raw.explanation || "").trim();
+    const chapter = String(raw.chapter || "").trim();
+
+    const choices = Array.isArray(raw.choices)
+      ? raw.choices.map((c) => String(c).trim()).filter(Boolean)
+      : [];
+    if (choices.length < 2) throw new Error("Question " + number + ": provide at least 2 choices. Fill-in-the-blank is not supported.");
+    if (typeof raw.answer !== "string") throw new Error("Question " + number + ": \"answer\" must be one of the choices.");
+    const answer = raw.answer.trim();
+    if (!choices.includes(answer)) throw new Error("Question " + number + ": \"answer\" must exactly match one of the choices.");
+    const detail = String(raw.detail || "").trim();
+    return { subject: subject, chapter: chapter, question: question, choices: choices, answer: answer, explanation: explanation, detail: detail };
+  });
+}
+
+function doImport() {
+  const errorEl = document.getElementById("importError");
+  const successEl = document.getElementById("importSuccess");
+  errorEl.classList.add("hidden");
+  successEl.classList.add("hidden");
+
+  try {
+    const incoming = parseImport(document.getElementById("importText").value);
+    const merged = new Map(store.imported.map((q) => [qid(q), q]));
+    for (const q of incoming) merged.set(qid(q), q);
+    store.imported = Array.from(merged.values());
+    saveStore();
+    renderHome();
+    successEl.textContent = "Imported " + incoming.length + " question" + (incoming.length === 1 ? "" : "s") + ". They’re now in your sprints.";
+    successEl.classList.remove("hidden");
+    document.getElementById("importText").value = "";
+  } catch (e) {
+    errorEl.textContent = e.message;
+    errorEl.classList.remove("hidden");
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Exam tips                                                           */
+/* ------------------------------------------------------------------ */
+function renderTips() {
+  const list = document.getElementById("tipsList");
+  list.innerHTML = Object.keys(EXAM_TIPS).map((code) => {
+    const info = SUBJECTS[code];
+    return `
+      <div class="tip-card">
+        <div class="tip-subject">${esc(code)} · ${esc(info.name)}</div>
+        <ul>${EXAM_TIPS[code].map((tip) => `<li>${esc(tip)}</li>`).join("")}</ul>
+      </div>`;
+  }).join("");
+}
+
+function openTips() {
+  renderTips();
+  document.getElementById("tipsModal").classList.remove("hidden");
+}
+
+function closeTips() {
+  document.getElementById("tipsModal").classList.add("hidden");
+}
+
+/* ------------------------------------------------------------------ */
+/* Events                                                              */
+/* ------------------------------------------------------------------ */
+document.getElementById("mixedBtn").addEventListener("click", () => startSession(null));
+document.getElementById("subjectGrid").addEventListener("click", (event) => {
+  const card = event.target.closest(".subject-card");
+  if (card && !card.disabled) startSession(card.dataset.subject);
+});
+document.getElementById("importBtn").addEventListener("click", openImport);
+document.getElementById("closeImportBtn").addEventListener("click", closeImport);
+document.getElementById("cancelImportBtn").addEventListener("click", closeImport);
+document.getElementById("doImportBtn").addEventListener("click", doImport);
+document.getElementById("importModal").addEventListener("click", (event) => {
+  if (event.target.id === "importModal") closeImport();
+});
+
+document.getElementById("tipsBtn").addEventListener("click", openTips);
+document.getElementById("closeTipsBtn").addEventListener("click", closeTips);
+document.getElementById("tipsModal").addEventListener("click", (event) => {
+  if (event.target.id === "tipsModal") closeTips();
+});
+
+document.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-sound-toggle]");
+  if (!button) return;
+  store.soundOn = !store.soundOn;
+  saveStore();
+  updateSoundButtons();
+  if (store.soundOn) playCorrect();
+});
+
+document.getElementById("copyPromptBtn").addEventListener("click", async () => {
+  const button = document.getElementById("copyPromptBtn");
+  try {
+    await navigator.clipboard.writeText(LLM_PROMPT);
+    button.textContent = "Copied!";
+  } catch (e) {
+    const area = document.createElement("textarea");
+    area.value = LLM_PROMPT;
+    document.body.appendChild(area);
+    area.select();
+    try { document.execCommand("copy"); button.textContent = "Copied!"; }
+    catch (e2) { button.textContent = "Select the prompt below"; }
+    document.body.removeChild(area);
+  }
+  setTimeout(() => { button.textContent = "Copy LLM prompt"; }, 1800);
+});
+
+document.getElementById("exampleBtn").addEventListener("click", () => {
+  document.getElementById("importText").value = JSON.stringify([
+    {
+      subject: "ACC2023",
+      chapter: "Chapter 3",
+      question: "Which method spreads depreciation evenly?",
+      choices: ["Straight-line", "Reducing balance", "Units of production", "Sum-of-years"],
+      answer: "Straight-line",
+      explanation: "Straight-line depreciation charges the same amount each year.",
+      detail: "Annual depreciation = (cost − residual value) ÷ useful life."
+    }
+  ], null, 2);
+  document.getElementById("importText").focus();
+});
+
+document.getElementById("choices").addEventListener("click", (event) => {
+  const button = event.target.closest(".choice");
+  if (button) selectChoice(button);
+});
+
+document.getElementById("checkBtn").addEventListener("click", () => {
+  if (selected !== null) submitAnswer(selected);
+});
+
+document.getElementById("feedback").addEventListener("click", (event) => {
+  const button = event.target.closest(".detail-toggle");
+  if (!button) return;
+  const box = document.getElementById("detailBox");
+  if (!box) return;
+  box.classList.toggle("hidden");
+  button.textContent = box.classList.contains("hidden") ? "More detail" : "Hide detail";
+});
+
+document.getElementById("nextBtn").addEventListener("click", nextQuestion);
+document.getElementById("quitBtn").addEventListener("click", () => {
+  if (session && (session.index > 0 || answered)) {
+    if (!confirm("Quit this sprint? Your answered questions are saved.")) return;
+  }
+  session = null;
+  showScreen("home");
+});
+document.getElementById("againBtn").addEventListener("click", () => {
+  const subject = session ? session.subject : null;
+  startSession(subject);
+});
+document.getElementById("homeBtn").addEventListener("click", () => {
+  session = null;
+  showScreen("home");
+});
+document.getElementById("resetBtn").addEventListener("click", () => {
+  if (!confirm("Reset XP, streak, and all answer history? Imported questions will be kept.")) return;
+  store = defaultStore();
+  saveStore();
+  renderHome();
+  updateSoundButtons();
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape") return;
+  if (!document.getElementById("importModal").classList.contains("hidden")) closeImport();
+  if (!document.getElementById("tipsModal").classList.contains("hidden")) closeTips();
+});
+
+renderHome();
+updateSoundButtons();
+</script>
+</body>
+</html>
