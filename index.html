@@ -120,6 +120,10 @@
   .feedback .headline { font-weight: 900; font-size: 16px; margin-bottom: 4px; }
   .feedback .answer-line { font-size: 14px; margin-bottom: 4px; }
   .feedback .explanation { font-size: 14px; color: #555; }
+  .question-tools { display: flex; gap: 8px; margin: -4px 0 14px; }
+  .hint-btn { background: #fff8db; border: 2px solid #f1d97a; color: #7a5a00; border-radius: 999px; padding: 7px 12px; font-size: 12px; font-weight: 900; cursor: pointer; }
+  .hint-btn:hover { background: #fff3bf; }
+  .hint-box { background: #fff8db; border: 2px solid #f1d97a; border-radius: 12px; padding: 10px 12px; font-size: 13px; line-height: 1.5; color: #5f4a00; margin: 0 0 14px; white-space: pre-wrap; }
   .detail-toggle { background: none; border: 0; padding: 6px 0 0; color: #0b6c9e; font-size: 13px; font-weight: 900; cursor: pointer; text-decoration: underline; }
   .detail { margin-top: 8px; padding: 10px 12px; background: rgba(255,255,255,.65); border-radius: 10px; font-size: 13px; color: #444; line-height: 1.5; }
   .quiz-actions { display: grid; gap: 10px; }
@@ -134,6 +138,25 @@
   .summary-stat strong { display: block; font-size: 22px; }
   .summary-stat span { font-size: 11px; font-weight: 800; color: var(--muted); letter-spacing: .4px; }
   .summary-actions { display: grid; gap: 10px; }
+  .summary-link { display: inline-block; margin-top: 14px; }
+
+  /* Profile */
+  .profile-hero { background: linear-gradient(135deg, #e9ffd9 0%, #d7ffb8 55%, #c8f7ff 100%); border: 2px solid #c8f0b0; border-radius: 22px; padding: 22px; margin-bottom: 16px; }
+  .profile-hero h1 { margin: 0 0 4px; font-size: 26px; letter-spacing: -.5px; }
+  .profile-hero p { margin: 0; color: #4f6b3d; font-size: 13px; font-weight: 600; line-height: 1.45; }
+  .profile-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .profile-stat { background: #fff; border: 2px solid var(--line); border-radius: 16px; padding: 13px 14px; box-shadow: 0 3px 0 var(--line); }
+  .profile-stat strong { display: block; font-size: 23px; line-height: 1.1; }
+  .profile-stat span { font-size: 10px; font-weight: 900; color: var(--muted); letter-spacing: .45px; }
+  .profile-grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: 14px; align-items: start; }
+  .profile-card { background: #fff; border: 2px solid var(--line); border-radius: 20px; padding: 16px; box-shadow: 0 3px 0 var(--line); }
+  .profile-card h2 { margin: 0 0 10px; font-size: 17px; letter-spacing: -.2px; }
+  .radar { width: 100%; height: auto; display: block; }
+  .profile-note { font-size: 11px; color: var(--muted); margin: 8px 0 0; line-height: 1.4; }
+  .profile-subject { margin-bottom: 13px; }
+  .profile-subject:last-child { margin-bottom: 0; }
+  .profile-subject-head { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 900; margin-bottom: 5px; }
+  .profile-subject-meta { font-size: 11px; color: var(--muted); margin-top: 4px; }
 
   /* Modal */
   .modal { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: flex-start; justify-content: center; padding: 24px 14px; z-index: 50; overflow-y: auto; }
@@ -151,6 +174,11 @@
   .modal-actions { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
   .modal-actions .btn { flex: 1; min-width: 120px; }
   .modal-note { font-size: 12px; color: var(--muted); margin-top: 10px; }
+  .howto { background: var(--blue-soft); border: 2px solid #b5e4ff; border-radius: 14px; padding: 12px 14px; margin: 0 0 14px; }
+  .howto strong { display: block; font-size: 13px; margin-bottom: 6px; }
+  .howto ol { margin: 0; padding-left: 18px; }
+  .howto li { font-size: 12px; line-height: 1.5; color: #344b5c; margin-bottom: 4px; }
+  .howto p { margin: 6px 0 0; font-size: 11px; color: #4d6b7a; }
   .tip-card { border: 2px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; background: #fff; }
   .tip-subject { font-size: 12px; font-weight: 900; color: var(--blue); letter-spacing: .4px; margin-bottom: 6px; }
   .tip-card ul { margin: 0; padding-left: 18px; }
@@ -173,6 +201,7 @@
     .hero h1 { font-size: 24px; }
     .question-text { font-size: 19px; }
     .quiz-body { padding: 18px; }
+    .profile-grid { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -186,6 +215,7 @@
       <span class="stat streak" id="streakStat">🔥 0</span>
       <span class="stat xp" id="xpStat">⚡ 0 XP</span>
       <button class="icon-btn sound-toggle" data-sound-toggle title="Sound on">🔊</button>
+      <button class="icon-btn" id="profileBtn" title="Profile">👤</button>
     </div>
   </div>
 
@@ -225,6 +255,8 @@
   <div class="quiz-body">
     <div class="pill" id="quizSubject"></div>
     <h2 class="question-text" id="questionText"></h2>
+    <div class="question-tools"><button type="button" class="hint-btn" id="hintBtn">💡 Hint</button></div>
+    <div class="hint-box hidden" id="hintBox"></div>
     <div id="choices" class="choices"></div>
     <div id="feedback" class="feedback hidden"></div>
     <div class="quiz-actions">
@@ -249,6 +281,34 @@
       <button class="btn primary big" id="againBtn">Another 5</button>
       <button class="btn ghost big" id="homeBtn">Back home</button>
     </div>
+    <button class="link summary-link" id="summaryProfileBtn">View profile →</button>
+  </div>
+</section>
+
+<!-- PROFILE -->
+<section id="profile" class="screen hidden">
+  <div class="topbar">
+    <div class="brand"><span class="bolt">👤</span> Your profile</div>
+    <button class="icon-btn" id="profileHomeBtn" title="Back to study">✕</button>
+  </div>
+
+  <div class="profile-hero">
+    <h1>Your progress</h1>
+    <p id="profileSubtitle">Answer a sprint to start your strength map.</p>
+  </div>
+
+  <div id="profileStats" class="profile-stats"></div>
+
+  <div class="profile-grid">
+    <div class="profile-card">
+      <h2>Strength map</h2>
+      <div id="radarWrap"></div>
+      <p class="profile-note">Each point is the share of that subject’s questions you have answered correctly at least once. A bigger shape means stronger recall.</p>
+    </div>
+    <div class="profile-card">
+      <h2>By subject</h2>
+      <div id="profileSubjects"></div>
+    </div>
   </div>
 </section>
 
@@ -260,6 +320,16 @@
       <button class="icon-btn" id="closeImportBtn" title="Close">✕</button>
     </div>
     <p>Paste JSON from ChatGPT, Claude, or any LLM. Questions are saved in this browser and mixed into your sprints. Multiple-choice only — each question needs 4 choices.</p>
+    <div class="howto">
+      <strong>How to add questions</strong>
+      <ol>
+        <li>Open “Show the format &amp; LLM prompt” below and tap <b>Copy LLM prompt</b>.</li>
+        <li>Paste the prompt into ChatGPT or Claude, add your notes or chapter, and send it.</li>
+        <li>Copy the JSON reply and paste it into the box at the bottom.</li>
+        <li>Tap <b>Import questions</b>. They save automatically and appear in future sprints.</li>
+      </ol>
+      <p>The answer must exactly match one of the choices. A wrong format is rejected with a message telling you which question to fix.</p>
+    </div>
     <p><strong>Subject codes:</strong> ACC2023 · ACC2033 · AIS2043 · FIN1033 · MPU2222 · STA2023</p>
 
     <details>
@@ -272,7 +342,8 @@
     "choices": ["Straight-line", "Reducing balance", "Units of production", "Sum-of-years"],
     "answer": "Straight-line",
     "explanation": "Straight-line depreciation charges the same amount each year.",
-    "detail": "Optional: a longer explanation or exam tip shown behind the More detail button."
+    "detail": "Optional: a longer explanation or exam tip shown behind the More detail button.",
+    "formula": "Annual depreciation = (cost − residual value) ÷ useful life"
   }
 ]</pre>
       <div class="modal-actions">
@@ -354,6 +425,64 @@ const EXAM_TIPS = {
     "Draw or describe the distribution and state the conclusion in context."
   ]
 };
+
+/* ------------------------------------------------------------------ */
+/* Formula and hint tips                                               */
+/* ------------------------------------------------------------------ */
+const FORMULA_RULES = [
+  { subject: "ACC2023", match: /straight-line/i, formula: "Annual depreciation = (cost − residual value) ÷ useful life" },
+  { subject: "ACC2023", match: /reducing balance/i, formula: "Depreciation = carrying amount × rate\nCarrying amount = cost − accumulated depreciation" },
+  { subject: "ACC2023", match: /total output|units/i, formula: "Depreciation per unit = (cost − residual value) ÷ total units\nAnnual depreciation = rate per unit × units produced" },
+  { subject: "ACC2023", match: /sold for RM42,000|gain or loss/i, formula: "Gain/loss = sale proceeds − carrying amount\nCarrying amount = cost − accumulated depreciation" },
+  { subject: "ACC2023", match: /bank reconciliation|deposits not yet credited|uncredited/i, formula: "Deposits not credited = cash book balance + unpresented cheques − bank statement balance\n(A bank statement credit balance is an overdraft, so treat it as negative.)" },
+  { subject: "ACC2023", match: /perpetual inventory/i, formula: "Purchase: Dr Inventory, Cr Cash/Payables\nSale: Dr AR, Cr Sales; Dr COGS, Cr Inventory" },
+  { subject: "ACC2023", match: /bank charges/i, formula: "Bank charges not in the cash book: Dr Bank Charges, Cr Bank" },
+  { subject: "ACC2023", match: /entered in B\. Roy|correcting entry/i, formula: "Remove the wrong entry, then record the correct one.\nFor a wrong-name error: Dr correct account, Cr wrong account." },
+  { subject: "FIN1033", match: /simple interest/i, formula: "Simple interest = principal × rate × time" },
+  { subject: "FIN1033", match: /present value/i, formula: "PV = FV ÷ (1 + r)^n" },
+  { subject: "FIN1033", match: /future value/i, formula: "FV = PV × (1 + r)^n" },
+  { subject: "FIN1033", match: /effective annual rate|per month/i, formula: "EAR = (1 + r/m)^m − 1\nFor 1.5% per month: (1.015)^12 − 1" },
+  { subject: "FIN1033", match: /profitability index|\(PI\)/i, formula: "PI = PV of future cash flows ÷ initial outlay\nAccept if PI > 1" },
+  { subject: "FIN1033", match: /internal rate of return|IRR/i, formula: "IRR is the rate r where NPV = 0:\n0 = Σ CF_t ÷ (1 + r)^t − initial outlay" },
+  { subject: "FIN1033", match: /WACC/i, formula: "WACC = (E/V × Re) + (D/V × Rd × (1 − t))" },
+  { subject: "FIN1033", match: /NPV/i, formula: "NPV = Σ CF_t ÷ (1 + r)^t − initial outlay\nAccept if NPV > 0" },
+  { subject: "STA2023", match: /mean of 3, 5, 4/i, formula: "Mean = sum of values ÷ number of values" },
+  { subject: "STA2023", match: /weighted mean/i, formula: "Weighted mean = Σ(weight × value) ÷ Σweights" },
+  { subject: "STA2023", match: /median of/i, formula: "Sort the values; median = middle value.\nIf n is even, average the two middle values." },
+  { subject: "STA2023", match: /range of/i, formula: "Range = highest value − lowest value" },
+  { subject: "STA2023", match: /population variance/i, formula: "Population variance = Σ(x − μ)² ÷ N" },
+  { subject: "STA2023", match: /population standard deviation/i, formula: "Population standard deviation = √population variance" },
+  { subject: "STA2023", match: /sample variance/i, formula: "Sample variance = Σ(x − x̄)² ÷ (n − 1)" },
+  { subject: "STA2023", match: /sample standard deviation/i, formula: "Sample standard deviation = √sample variance" },
+  { subject: "STA2023", match: /Poisson|P\(X = 4\)|P\(X = 2\)|P\(X = 1\)/i, formula: "Poisson: P(X = x) = (e^−λ × λ^x) ÷ x!" },
+  { subject: "STA2023", match: /binomial/i, formula: "Binomial: P(X = x) = C(n,x) × p^x × (1 − p)^(n−x)" }
+];
+
+const GENERIC_HINTS = {
+  ACC2023: "Name the accounting concept being tested. Eliminate options that describe a different statement, account or error type.",
+  ACC2033: "Identify the management concept, then match it to the scenario. Eliminate options that are the opposite or a different theory.",
+  AIS2043: "Focus on the system term being tested. Eliminate options that describe a different control, report or UBS feature.",
+  FIN1033: "Identify the decision rule or time-value concept. Check the direction: accept/reject, present/future, higher/lower.",
+  MPU2222: "Identify the communication concept. Eliminate options that describe a different channel, barrier or role.",
+  STA2023: "Identify what is being measured: centre, spread or probability. Check whether the question says population or sample."
+};
+
+function hintFor(q) {
+  if (q.formula) return { label: "Formula", text: q.formula };
+  if (q.hint) return { label: "Hint", text: q.hint };
+  for (const rule of FORMULA_RULES) {
+    if (rule.subject === q.subject && rule.match.test(q.question)) {
+      return { label: "Formula", text: rule.formula };
+    }
+  }
+  const fallback = GENERIC_HINTS[q.subject] || "Focus on the key term in the question and eliminate options that describe a different concept.";
+  const firstSentence = String(q.explanation || "").split(/(?<=[.!?])\s+/)[0];
+  const answer = String(q.answer || "").toLowerCase();
+  if (firstSentence && answer && !firstSentence.toLowerCase().includes(answer)) {
+    return { label: "Hint", text: firstSentence };
+  }
+  return { label: "Hint", text: fallback };
+}
 
 /* ------------------------------------------------------------------ */
 /* Starter questions (5 per subject). Add more through the import box. */
@@ -622,9 +751,11 @@ function effectiveStreak() {
 
 function touchStreak() {
   const today = todayKey();
-  if (store.lastDay === today) return;
-  store.streak = store.lastDay === dayKey(-1) ? (store.streak || 0) + 1 : 1;
+  if (store.lastDay === today) return false;
+  const previous = store.streak || 0;
+  store.streak = store.lastDay === dayKey(-1) ? previous + 1 : 1;
   store.lastDay = today;
+  return store.streak > previous && store.streak % 5 === 0;
 }
 
 function normalizeSubject(raw) {
@@ -684,6 +815,19 @@ function playWrong() {
   tone(160, 0.12, 0.2, "sine", 0.1);
 }
 
+function playMilestone() {
+  const notes = [523.25, 659.25, 783.99, 1046.5];
+  notes.forEach((freq, index) => tone(freq, index * 0.09, 0.28, "triangle", 0.13));
+  tone(1318.51, 0.42, 0.38, "sine", 0.07);
+  tone(1567.98, 0.5, 0.45, "sine", 0.05);
+}
+
+function playFinish() {
+  tone(392, 0, 0.14, "triangle", 0.11);
+  tone(523.25, 0.13, 0.16, "triangle", 0.12);
+  tone(659.25, 0.3, 0.28, "triangle", 0.11);
+}
+
 function updateSoundButtons() {
   for (const button of document.querySelectorAll("[data-sound-toggle]")) {
     button.textContent = store.soundOn ? "🔊" : "🔇";
@@ -705,11 +849,12 @@ let selected = null;
 let answered = false;
 
 function showScreen(name) {
-  for (const id of ["home", "quiz", "summary"]) {
+  for (const id of ["home", "quiz", "summary", "profile"]) {
     document.getElementById(id).classList.toggle("hidden", id !== name);
   }
   window.scrollTo(0, 0);
   if (name === "home") renderHome();
+  if (name === "profile") renderProfile();
 }
 
 function renderHome() {
@@ -741,6 +886,109 @@ function renderHome() {
       </button>`;
   }).join("");
   updateSoundButtons();
+}
+
+/* ------------------------------------------------------------------ */
+/* Profile                                                             */
+/* ------------------------------------------------------------------ */
+function subjectStats(code) {
+  const qs = questionsFor(code);
+  let answered = 0, learned = 0, attempts = 0;
+  for (const q of qs) {
+    const record = store.answers[qid(q)];
+    if (!record) continue;
+    if (record.attempts) answered += 1;
+    if (record.correct) learned += 1;
+    attempts += record.attempts || 0;
+  }
+  return {
+    code: code,
+    total: qs.length,
+    answered: answered,
+    learned: learned,
+    attempts: attempts,
+    mastery: qs.length ? learned / qs.length : 0
+  };
+}
+
+function radarSvg(stats) {
+  const cx = 160, cy = 160, radius = 105;
+  const count = stats.length;
+  const angle = (i) => -Math.PI / 2 + (i * 2 * Math.PI) / count;
+  const point = (i, value) => {
+    const a = angle(i);
+    return [cx + Math.cos(a) * radius * value, cy + Math.sin(a) * radius * value];
+  };
+  const ring = (value) => stats.map((_, i) => point(i, value).join(",")).join(" ");
+  const grid = [0.25, 0.5, 0.75, 1].map((value) =>
+    `<polygon points="${ring(value)}" fill="none" stroke="#e5e5e5" stroke-width="1"/>`
+  ).join("");
+  const axes = stats.map((_, i) => {
+    const [x, y] = point(i, 1);
+    return `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#e5e5e5" stroke-width="1"/>`;
+  }).join("");
+  const dataPoints = stats.map((s, i) => point(i, Math.max(0, Math.min(1, s.mastery))).join(",")).join(" ");
+  const dots = stats.map((s, i) => {
+    if (s.mastery <= 0) return "";
+    const [x, y] = point(i, s.mastery);
+    return `<circle cx="${x}" cy="${y}" r="3.5" fill="#58cc02"/>`;
+  }).join("");
+  const labels = stats.map((s, i) => {
+    const [x, y] = point(i, 1.18);
+    return `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" font-size="10" font-weight="800" fill="#777">${esc(s.code)}</text>`;
+  }).join("");
+  return `<svg class="radar" viewBox="0 0 320 320" role="img" aria-label="Strength radar chart">${grid}${axes}<polygon points="${dataPoints}" fill="rgba(88,204,2,.22)" stroke="#58cc02" stroke-width="2.5" stroke-linejoin="round"/>${dots}${labels}</svg>`;
+}
+
+function renderProfile() {
+  const stats = Object.keys(SUBJECTS).map(subjectStats);
+  const totalQs = stats.reduce((sum, s) => sum + s.total, 0);
+  const totalLearned = stats.reduce((sum, s) => sum + s.learned, 0);
+  const totalAnswered = stats.reduce((sum, s) => sum + s.answered, 0);
+  const totalAttempts = stats.reduce((sum, s) => sum + s.attempts, 0);
+  const overall = totalQs ? Math.round((totalLearned / totalQs) * 100) : 0;
+  const active = stats.filter((s) => s.answered > 0);
+
+  let subtitle = "Answer a sprint to start your strength map.";
+  if (active.length) {
+    const best = active.reduce((a, b) => (b.mastery > a.mastery ? b : a));
+    const worst = active.reduce((a, b) => (b.mastery < a.mastery ? b : a));
+    if (best.code === worst.code) {
+      subtitle = `${best.code} is your only started subject. Try another to compare.`;
+    } else {
+      subtitle = `Strongest: ${best.code} (${Math.round(best.mastery * 100)}%) · Weakest: ${worst.code} (${Math.round(worst.mastery * 100)}%)`;
+    }
+  }
+  document.getElementById("profileSubtitle").textContent = subtitle;
+
+  const cards = [
+    { value: store.xp || 0, label: "TOTAL XP" },
+    { value: "🔥 " + effectiveStreak(), label: "DAY STREAK" },
+    { value: totalAnswered + "/" + totalQs, label: "QUESTIONS SEEN" },
+    { value: totalLearned + "/" + totalQs, label: "LEARNED" },
+    { value: overall + "%", label: "OVERALL MASTERY" },
+    { value: totalAttempts, label: "TOTAL ATTEMPTS" }
+  ];
+  document.getElementById("profileStats").innerHTML = cards.map((card) =>
+    `<div class="profile-stat"><strong>${esc(card.value)}</strong><span>${card.label}</span></div>`
+  ).join("");
+
+  document.getElementById("radarWrap").innerHTML = radarSvg(stats);
+
+  document.getElementById("profileSubjects").innerHTML = stats.map((s) => {
+    const info = SUBJECTS[s.code];
+    const pct = Math.round(s.mastery * 100);
+    const attemptLabel = s.attempts === 1 ? "attempt" : "attempts";
+    return `
+      <div class="profile-subject">
+        <div class="profile-subject-head">
+          <span>${info.emoji} ${esc(s.code)}</span>
+          <span>${s.learned}/${s.total}</span>
+        </div>
+        <div class="bar"><span style="width:${pct}%; background:${info.color}"></span></div>
+        <div class="profile-subject-meta">${s.answered} seen · ${s.attempts} ${attemptLabel}</div>
+      </div>`;
+  }).join("");
 }
 
 /* ------------------------------------------------------------------ */
@@ -805,6 +1053,9 @@ function renderQuestion() {
   const checkBtn = document.getElementById("checkBtn");
   const nextBtn = document.getElementById("nextBtn");
   const feedback = document.getElementById("feedback");
+  const hint = hintFor(q);
+  const hintBtn = document.getElementById("hintBtn");
+  const hintBox = document.getElementById("hintBox");
 
   choicesEl.innerHTML = "";
   feedback.className = "feedback hidden";
@@ -812,6 +1063,11 @@ function renderQuestion() {
   nextBtn.classList.add("hidden");
   checkBtn.classList.remove("hidden");
   checkBtn.disabled = true;
+  hintBtn.dataset.label = hint.label;
+  hintBtn.textContent = "💡 " + hint.label;
+  hintBtn.classList.remove("hidden");
+  hintBox.textContent = hint.text;
+  hintBox.classList.add("hidden");
   selected = null;
   answered = false;
 
@@ -851,7 +1107,7 @@ function submitAnswer(value) {
     correct: previous.correct || ok,
     lastSeen: Date.now()
   };
-  touchStreak();
+  const streakMilestone = touchStreak();
   saveStore();
 
   const checkBtn = document.getElementById("checkBtn");
@@ -859,6 +1115,8 @@ function submitAnswer(value) {
   const feedback = document.getElementById("feedback");
   checkBtn.classList.add("hidden");
   nextBtn.classList.remove("hidden");
+  document.getElementById("hintBtn").classList.add("hidden");
+  document.getElementById("hintBox").classList.add("hidden");
 
   for (const button of document.querySelectorAll("#choices .choice")) {
     button.disabled = true;
@@ -866,7 +1124,12 @@ function submitAnswer(value) {
     else if (button.dataset.choice === value) button.classList.add("wrong");
   }
 
-  if (ok) playCorrect(); else playWrong();
+  if (ok) {
+    if (session.correct % 5 === 0 || streakMilestone) playMilestone();
+    else playCorrect();
+  } else {
+    playWrong();
+  }
 
   feedback.className = "feedback " + (ok ? "good" : "bad");
   feedback.innerHTML = `
@@ -899,6 +1162,7 @@ function showSummary() {
   document.getElementById("summaryTitle").textContent = ratio === 1 ? "Perfect sprint!" : ratio >= 0.6 ? "Sprint complete!" : "Keep going!";
   document.getElementById("summarySubtitle").textContent = ratio === 1 ? "Five out of five. That’s a streak worth protecting." : "Every answer is saved. Another five is only two minutes away.";
   showScreen("summary");
+  playFinish();
 }
 
 /* ------------------------------------------------------------------ */
@@ -914,13 +1178,17 @@ Each object must use this schema:
   "choices": ["A", "B", "C", "D"],
   "answer": "A",
   "explanation": "One or two sentences explaining why the answer is correct.",
-  "detail": "Optional longer explanation, worked steps, or an exam tip."
+  "detail": "Optional longer explanation, worked steps, or an exam tip.",
+  "formula": "Optional formula for a calculation question.",
+  "hint": "Optional one-line hint for a theory question. Do not give away the answer."
 }
 Rules:
 - subject must be one of: ACC2023, ACC2033, AIS2043, FIN1033, MPU2222, STA2023.
 - Every question must be multiple choice with exactly 4 choices.
 - "answer" must exactly match one of the choices.
 - Mix definitions, calculations, and short scenario questions.
+- For calculation questions, include "formula" with the formula needed.
+- For theory questions, include "hint" that nudges the idea without stating the answer.
 - Keep each question short enough for a 2-minute study sprint.
 - Base the questions on the notes or chapter I provide.
 - Do not include duplicate questions.`;
@@ -979,7 +1247,9 @@ function parseImport(text) {
     const answer = raw.answer.trim();
     if (!choices.includes(answer)) throw new Error("Question " + number + ": \"answer\" must exactly match one of the choices.");
     const detail = String(raw.detail || "").trim();
-    return { subject: subject, chapter: chapter, question: question, choices: choices, answer: answer, explanation: explanation, detail: detail };
+    const formula = String(raw.formula || "").trim();
+    const hint = String(raw.hint || "").trim();
+    return { subject: subject, chapter: chapter, question: question, choices: choices, answer: answer, explanation: explanation, detail: detail, formula: formula, hint: hint };
   });
 }
 
@@ -1086,7 +1356,8 @@ document.getElementById("exampleBtn").addEventListener("click", () => {
       choices: ["Straight-line", "Reducing balance", "Units of production", "Sum-of-years"],
       answer: "Straight-line",
       explanation: "Straight-line depreciation charges the same amount each year.",
-      detail: "Annual depreciation = (cost − residual value) ÷ useful life."
+      detail: "Annual depreciation = (cost − residual value) ÷ useful life.",
+      formula: "Annual depreciation = (cost − residual value) ÷ useful life"
     }
   ], null, 2);
   document.getElementById("importText").focus();
@@ -1099,6 +1370,14 @@ document.getElementById("choices").addEventListener("click", (event) => {
 
 document.getElementById("checkBtn").addEventListener("click", () => {
   if (selected !== null) submitAnswer(selected);
+});
+
+document.getElementById("hintBtn").addEventListener("click", () => {
+  const button = document.getElementById("hintBtn");
+  const box = document.getElementById("hintBox");
+  const label = button.dataset.label || "Hint";
+  box.classList.toggle("hidden");
+  button.textContent = box.classList.contains("hidden") ? "💡 " + label : "🙈 Hide " + label.toLowerCase();
 });
 
 document.getElementById("feedback").addEventListener("click", (event) => {
@@ -1126,6 +1405,9 @@ document.getElementById("homeBtn").addEventListener("click", () => {
   session = null;
   showScreen("home");
 });
+document.getElementById("profileBtn").addEventListener("click", () => showScreen("profile"));
+document.getElementById("profileHomeBtn").addEventListener("click", () => showScreen("home"));
+document.getElementById("summaryProfileBtn").addEventListener("click", () => showScreen("profile"));
 document.getElementById("resetBtn").addEventListener("click", () => {
   if (!confirm("Reset XP, streak, and all answer history? Imported questions will be kept.")) return;
   store = defaultStore();
