@@ -342,7 +342,7 @@
     "choices": ["Straight-line", "Reducing balance", "Units of production", "Sum-of-years"],
     "answer": "Straight-line",
     "explanation": "Straight-line depreciation charges the same amount each year.",
-    "detail": "Optional: a longer explanation or exam tip shown behind the More detail button.",
+    "detail": "Optional: extra context that explains why the answer is correct or how to apply it.",
     "formula": "Annual depreciation = (cost − residual value) ÷ useful life"
   }
 ]</pre>
@@ -604,9 +604,9 @@ const EXTRA = [
 
   // AIS2043 — UBS exam topics
   { subject: "AIS2043", chapter: "UBS", question: "What is the main purpose of a system backup?", choices: ["To recover data after loss or corruption", "To speed up data entry", "To delete old transactions", "To calculate profit"], answer: "To recover data after loss or corruption", explanation: "A backup preserves a recoverable copy of the data and system state.", detail: "Back up daily after transactions and before year-end closing." },
-  { subject: "AIS2043", chapter: "UBS", question: "When should a backup be performed?", choices: ["Daily after transactions and before year-end close", "Only once a year", "Only when the computer is new", "Never during the accounting cycle"], answer: "Daily after transactions and before year-end close", explanation: "Frequent backups limit data loss; a backup before closing protects the year-end process.", detail: "The exam asks for the two critical stages: regular/daily backup and backup before year-end closing." },
+  { subject: "AIS2043", chapter: "UBS", question: "When should a backup be performed?", choices: ["Daily after transactions and before year-end close", "Only once a year", "Only when the computer is new", "Never during the accounting cycle"], answer: "Daily after transactions and before year-end close", explanation: "Frequent backups limit data loss; a backup before closing protects the year-end process.", detail: "Remember the two critical stages: regular/daily backup and backup before year-end closing." },
   { subject: "AIS2043", chapter: "UBS", question: "What is the purpose of period 13?", choices: ["To enter adjustments after year-end before closing", "To record next year's sales", "To delete the trial balance", "To print the bank statement"], answer: "To enter adjustments after year-end before closing", explanation: "Period 13 is an extra period for year-end adjustments before the accounts are closed.", detail: "Transactions in periods 13–18 are carried forward as next year's periods 1–6." },
-  { subject: "AIS2043", chapter: "UBS", question: "What access does PIN 0 grant?", choices: ["Only the ADMIN user can access the batch", "All users can access the batch", "No one can access the batch", "Only the auditor can access the batch"], answer: "Only the ADMIN user can access the batch", explanation: "PIN 0 restricts the batch to the administrator.", detail: "Other PINs grant different access rights to batches; know the PIN 0 rule for the exam." },
+  { subject: "AIS2043", chapter: "UBS", question: "What access does PIN 0 grant?", choices: ["Only the ADMIN user can access the batch", "All users can access the batch", "No one can access the batch", "Only the auditor can access the batch"], answer: "Only the ADMIN user can access the batch", explanation: "PIN 0 restricts the batch to the administrator.", detail: "Other PINs grant different access rights to batches; PIN 0 is the administrator-only rule." },
   { subject: "AIS2043", chapter: "UBS", question: "In the account code XXXX/XXX, what does the second part represent?", choices: ["The subsidiary or secondary account code", "The company registration number", "The transaction date", "The tax rate"], answer: "The subsidiary or secondary account code", explanation: "The format is primary account / secondary account, e.g. 3000/A01.", detail: "3000/000 is the control account; 3000/A01 and similar subsidiaries sum into it." },
   { subject: "AIS2043", chapter: "UBS", question: "What is the purpose of creating batches?", choices: ["To group similar transactions like books of original entry", "To calculate depreciation", "To close the year", "To print the balance sheet"], answer: "To group similar transactions like books of original entry", explanation: "Batches group transactions for entry, review and posting, similar to journals." },
   { subject: "AIS2043", chapter: "UBS", question: "At year-end, accumulated profit or loss is transferred to which special account?", choices: ["The P&L account (PA)", "The bank account", "The inventory account", "The sales account"], answer: "The P&L account (PA)", explanation: "Year-end processing transfers the accumulated result to the P&L special account PA." },
@@ -833,12 +833,6 @@ function updateSoundButtons() {
     button.textContent = store.soundOn ? "🔊" : "🔇";
     button.title = store.soundOn ? "Sound on" : "Sound off";
   }
-}
-
-function detailFor(q) {
-  if (q.detail) return q.detail;
-  const tips = EXAM_TIPS[q.subject];
-  return tips ? "Exam tip: " + tips[0] : "Review this topic in your notes.";
 }
 
 /* ------------------------------------------------------------------ */
@@ -1134,10 +1128,11 @@ function submitAnswer(value) {
   feedback.className = "feedback " + (ok ? "good" : "bad");
   feedback.innerHTML = `
     <div class="headline">${ok ? "✅ Correct! +10 XP" : "❌ Not quite. +2 XP"}</div>
-    <div class="answer-line">Answer: <strong>${esc(q.answer)}</strong></div>
+    ${!ok ? `<div class="answer-line">Your answer: <strong>${esc(value)}</strong></div>` : ""}
+    <div class="answer-line">${ok ? "Answer" : "Correct answer"}: <strong>${esc(q.answer)}</strong></div>
     ${q.explanation ? `<div class="explanation">${esc(q.explanation)}</div>` : ""}
-    <button type="button" class="detail-toggle">More detail</button>
-    <div class="detail hidden" id="detailBox">${esc(detailFor(q))}</div>
+    ${q.detail ? `<button type="button" class="detail-toggle">More context</button>
+    <div class="detail hidden" id="detailBox">${esc(q.detail)}</div>` : ""}
   `;
   nextBtn.focus();
 }
@@ -1386,7 +1381,7 @@ document.getElementById("feedback").addEventListener("click", (event) => {
   const box = document.getElementById("detailBox");
   if (!box) return;
   box.classList.toggle("hidden");
-  button.textContent = box.classList.contains("hidden") ? "More detail" : "Hide detail";
+  button.textContent = box.classList.contains("hidden") ? "More context" : "Hide context";
 });
 
 document.getElementById("nextBtn").addEventListener("click", nextQuestion);
