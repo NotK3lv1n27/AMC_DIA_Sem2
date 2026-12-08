@@ -61,6 +61,8 @@
   .section-head h2 { margin: 0; font-size: 19px; letter-spacing: -.3px; }
   .head-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
   .subject-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .subject-wrap { display: flex; flex-direction: column; gap: 8px; }
+  .subject-wrap .btn { width: 100%; }
   .subject-card {
     text-align: left; background: var(--card); border: 2px solid var(--line);
     border-radius: 18px; padding: 16px; cursor: pointer;
@@ -998,20 +1000,23 @@ function renderHome() {
     const pct = qs.length ? Math.round((learned / qs.length) * 100) : 0;
     const disabled = qs.length === 0 ? " disabled" : "";
     return `
-      <button class="subject-card" data-subject="${esc(code)}"${disabled}>
-        <div class="subject-top">
-          <div class="subject-emoji">${info.emoji}</div>
-          <div>
-            <div class="subject-code">${esc(code)}</div>
-            <div class="subject-name">${esc(info.name)}</div>
+      <div class="subject-wrap">
+        <button class="subject-card" data-subject="${esc(code)}"${disabled}>
+          <div class="subject-top">
+            <div class="subject-emoji">${info.emoji}</div>
+            <div>
+              <div class="subject-code">${esc(code)}</div>
+              <div class="subject-name">${esc(info.name)}</div>
+            </div>
           </div>
-        </div>
-        <div class="bar"><span style="width:${pct}%; background:${info.color}"></span></div>
-        <div class="subject-meta">
-          <span>${learned} / ${qs.length} learned</span>
-          <span>${qs.length ? "Quick 5 →" : "No questions yet"}</span>
-        </div>
-      </button>`;
+          <div class="bar"><span style="width:${pct}%; background:${info.color}"></span></div>
+          <div class="subject-meta">
+            <span>${learned} / ${qs.length} learned</span>
+            <span>${qs.length ? "Quick 5 →" : "No questions yet"}</span>
+          </div>
+        </button>
+        <button class="btn ghost" data-challenge="${esc(code)}"${disabled}>🎲 Challenge · 10</button>
+      </div>`;
   }).join("");
   updateSoundButtons();
 }
@@ -1151,13 +1156,15 @@ function pickQuestions(subject, count) {
   return shuffle(scored.slice(0, count).map((item) => item.q));
 }
 
-function startSession(subject) {
-  const questions = pickQuestions(subject, 5);
+function startSession(subject, challenge) {
+  const questions = challenge
+    ? shuffle(questionsFor(subject)).slice(0, 10)
+    : pickQuestions(subject, 5);
   if (!questions.length) {
     alert("No questions for this subject yet. Add some with the import button.");
     return;
   }
-  session = { questions: questions, index: 0, correct: 0, xp: 0, subject: subject || null };
+  session = { questions: questions, index: 0, correct: 0, xp: 0, subject: subject || null, challenge: !!challenge };
   selected = null;
   answered = false;
   showScreen("quiz");
@@ -1289,7 +1296,8 @@ function showSummary() {
   document.getElementById("summaryStreak").textContent = "🔥 " + effectiveStreak();
   document.getElementById("summaryEmoji").textContent = ratio === 1 ? "🏆" : ratio >= 0.6 ? "🎉" : "💪";
   document.getElementById("summaryTitle").textContent = ratio === 1 ? "Perfect sprint!" : ratio >= 0.6 ? "Sprint complete!" : "Keep going!";
-  document.getElementById("summarySubtitle").textContent = ratio === 1 ? "Five out of five. That’s a streak worth protecting." : "Every answer is saved. Another five is only two minutes away.";
+  document.getElementById("summarySubtitle").textContent = ratio === 1 ? "Clean sweep. That’s a streak worth protecting." : "Every answer is saved. Another round is only two minutes away.";
+  document.getElementById("againBtn").textContent = session.challenge ? "Another challenge" : "Another 5";
   showScreen("summary");
   playFinish();
 }
@@ -1433,6 +1441,11 @@ function closeTips() {
 /* ------------------------------------------------------------------ */
 document.getElementById("mixedBtn").addEventListener("click", () => startSession(null));
 document.getElementById("subjectGrid").addEventListener("click", (event) => {
+  const challenge = event.target.closest("[data-challenge]");
+  if (challenge && !challenge.disabled) {
+    startSession(challenge.dataset.challenge, true);
+    return;
+  }
   const card = event.target.closest(".subject-card");
   if (card && !card.disabled) startSession(card.dataset.subject);
 });
@@ -1533,8 +1546,8 @@ document.getElementById("quitBtn").addEventListener("click", () => {
   showScreen("home");
 });
 document.getElementById("againBtn").addEventListener("click", () => {
-  const subject = session ? session.subject : null;
-  startSession(subject);
+  if (!session) return startSession(null);
+  startSession(session.subject, session.challenge);
 });
 document.getElementById("homeBtn").addEventListener("click", () => {
   session = null;
