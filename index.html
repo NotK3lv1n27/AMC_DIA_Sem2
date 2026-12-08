@@ -4,6 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Study Sprint</title>
+<script>
+  try {
+    const saved = JSON.parse(localStorage.getItem("studySprint.v1") || "{}");
+    if (saved.dark) document.documentElement.dataset.theme = "dark";
+  } catch (e) {}
+</script>
 <style>
   :root {
     --green: #58cc02;
@@ -189,6 +195,66 @@
   summary { cursor: pointer; font-size: 13px; font-weight: 800; color: var(--blue); }
   pre.example { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px; overflow-x: auto; font-size: 11px; line-height: 1.45; margin: 8px 0 0; }
 
+  /* Dark theme */
+  html[data-theme="dark"] {
+    color-scheme: dark;
+    --ink: #e6e6e6;
+    --muted: #a6adb4;
+    --line: #2f363d;
+    --bg: #0f1419;
+    --card: #1b2127;
+    --green-soft: #173a1c;
+    --blue-soft: #102b3d;
+    --red-soft: #3a1719;
+  }
+  html[data-theme="dark"] body { background: var(--bg); color: var(--ink); }
+  html[data-theme="dark"] .stat { background: var(--card); }
+  html[data-theme="dark"] .stat.xp { color: #ffd75e; }
+  html[data-theme="dark"] .hero,
+  html[data-theme="dark"] .profile-hero { background: linear-gradient(135deg, #17251a 0%, #16311d 55%, #102b33 100%); border-color: #2f4a32; }
+  html[data-theme="dark"] .hero p,
+  html[data-theme="dark"] .profile-hero p { color: #c9e8b8; }
+  html[data-theme="dark"] .subject-card:hover { border-color: #4a545e; }
+  html[data-theme="dark"] .bar { background: #2a3138; }
+  html[data-theme="dark"] .storage-warning { background: #3a2e12; border-color: #7a5f1a; color: #ffd97a; }
+  html[data-theme="dark"] .btn.primary { color: #0b2300; }
+  html[data-theme="dark"] .btn.ghost { background: var(--card); color: #6fd0ff; }
+  html[data-theme="dark"] .btn.danger { background: var(--card); border-color: #6b2b2d; box-shadow: 0 3px 0 #6b2b2d; color: #ff7b7b; }
+  html[data-theme="dark"] .icon-btn { background: var(--card); color: #c3c9cf; }
+  html[data-theme="dark"] .icon-btn:hover { background: #262d34; }
+  html[data-theme="dark"] .quiz-body,
+  html[data-theme="dark"] .summary-card,
+  html[data-theme="dark"] .profile-stat,
+  html[data-theme="dark"] .profile-card,
+  html[data-theme="dark"] .modal-card,
+  html[data-theme="dark"] .tip-card { background: var(--card); }
+  html[data-theme="dark"] .choice { background: var(--card); }
+  html[data-theme="dark"] .choice:hover:not(:disabled) { background: #232a31; }
+  html[data-theme="dark"] .choice.selected { background: var(--blue-soft); border-color: var(--blue); box-shadow: 0 3px 0 #0d4e6e; }
+  html[data-theme="dark"] .choice.correct { background: var(--green-soft); border-color: var(--green); box-shadow: 0 3px 0 #2d6b0a; }
+  html[data-theme="dark"] .choice.wrong { background: var(--red-soft); border-color: var(--red); box-shadow: 0 3px 0 #7a2a2c; }
+  html[data-theme="dark"] .feedback.good { background: var(--green-soft); border-color: #2d6b0a; }
+  html[data-theme="dark"] .feedback.bad { background: var(--red-soft); border-color: #7a2a2c; }
+  html[data-theme="dark"] .feedback .explanation { color: #c9c9c9; }
+  html[data-theme="dark"] .hint-btn,
+  html[data-theme="dark"] .hint-box { background: #3a2f10; border-color: #7a651f; color: #ffe08a; }
+  html[data-theme="dark"] .hint-btn:hover { background: #4a3b14; }
+  html[data-theme="dark"] .detail-toggle { color: #7fd3ff; }
+  html[data-theme="dark"] .detail { background: rgba(255,255,255,.06); color: #d2d2d2; }
+  html[data-theme="dark"] .summary-stat { background: #151b21; }
+  html[data-theme="dark"] .modal { background: rgba(0,0,0,.72); }
+  html[data-theme="dark"] .modal-card textarea { background: #12181d; color: var(--ink); }
+  html[data-theme="dark"] .modal-card textarea::placeholder { color: #8b949e; }
+  html[data-theme="dark"] .howto { background: var(--blue-soft); border-color: #1b5878; }
+  html[data-theme="dark"] .howto li { color: #cfe8f5; }
+  html[data-theme="dark"] .howto p { color: #a9c7d6; }
+  html[data-theme="dark"] .tip-card li { color: #d0d0d0; }
+  html[data-theme="dark"] .error-box { background: #3a1719; border-color: #7a2a2c; color: #ffb3b5; }
+  html[data-theme="dark"] .success-box { background: #173a1c; border-color: #2d6b0a; color: #b8f08a; }
+  html[data-theme="dark"] .radar text { fill: #c3c9cf; }
+  html[data-theme="dark"] .radar line,
+  html[data-theme="dark"] .radar polygon[fill="none"] { stroke: #3a424a; }
+
   @media (max-width: 520px) {
     .topbar { gap: 8px; }
     .brand { font-size: 19px; }
@@ -234,6 +300,7 @@
     <div class="head-actions">
       <button class="btn ghost" id="tipsBtn">Exam tips</button>
       <button class="btn ghost" id="importBtn">＋ Add questions</button>
+      <button class="btn ghost" id="themeBtn" data-theme-toggle aria-pressed="false">🌙 Dark mode</button>
     </div>
   </div>
   <div id="subjectGrid" class="subject-grid"></div>
@@ -689,7 +756,7 @@ const STORAGE_KEY = "studySprint.v1";
 let storageOk = true;
 
 function defaultStore() {
-  return { xp: 0, streak: 0, lastDay: null, answers: {}, imported: [], soundOn: true };
+  return { xp: 0, streak: 0, lastDay: null, answers: {}, imported: [], soundOn: true, dark: false };
 }
 
 function loadStore() {
@@ -855,6 +922,19 @@ function updateSoundButtons() {
   for (const button of document.querySelectorAll("[data-sound-toggle]")) {
     button.textContent = store.soundOn ? "🔊" : "🔇";
     button.title = store.soundOn ? "Sound on" : "Sound off";
+  }
+}
+
+function applyTheme() {
+  document.documentElement.dataset.theme = store.dark ? "dark" : "light";
+  updateThemeButtons();
+}
+
+function updateThemeButtons() {
+  for (const button of document.querySelectorAll("[data-theme-toggle]")) {
+    button.textContent = store.dark ? "☀️ Light mode" : "🌙 Dark mode";
+    button.title = store.dark ? "Switch to light mode" : "Switch to dark mode";
+    button.setAttribute("aria-pressed", store.dark ? "true" : "false");
   }
 }
 
@@ -1348,6 +1428,12 @@ document.addEventListener("click", (event) => {
   if (store.soundOn) playCorrect();
 });
 
+document.getElementById("themeBtn").addEventListener("click", () => {
+  store.dark = !store.dark;
+  saveStore();
+  applyTheme();
+});
+
 document.getElementById("copyPromptBtn").addEventListener("click", async () => {
   const button = document.getElementById("copyPromptBtn");
   try {
@@ -1428,10 +1514,13 @@ document.getElementById("profileHomeBtn").addEventListener("click", () => showSc
 document.getElementById("summaryProfileBtn").addEventListener("click", () => showScreen("profile"));
 document.getElementById("resetBtn").addEventListener("click", () => {
   if (!confirm("Reset XP, streak, and all answer history? Imported questions will be kept.")) return;
+  const dark = store.dark;
   store = defaultStore();
+  store.dark = dark;
   saveStore();
   renderHome();
   updateSoundButtons();
+  applyTheme();
 });
 
 document.addEventListener("keydown", (event) => {
@@ -1442,6 +1531,7 @@ document.addEventListener("keydown", (event) => {
 
 renderHome();
 updateSoundButtons();
+applyTheme();
 </script>
 </body>
 </html>
