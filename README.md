@@ -1,0 +1,52 @@
+# Study Sprint
+
+A tiny spaced-repetition quiz app for exam revision.
+
+**Live app: https://notk3lv1n27.github.io/AMC_DIA_Sem2/**
+
+Five questions, about two minutes. Every answer is saved in your browser, so progress builds up across short sessions instead of one long cram.
+
+## Features
+
+- **Quick 5** — picks the questions you are weakest on first.
+- **🎲 Challenge · 10** — 10 random questions from one subject, with question order fully shuffled on every run. Answer choices are always shuffled too.
+- **Exam tips** — paper structure and what to prepare for each section.
+- **Hints** — a nudge for theory questions and the formula for calculations, without giving the answer away.
+- **Profile** — XP, streak, mastery per subject and a strength map radar chart.
+- **Dark mode** — saved with your progress.
+- **Add questions** — paste JSON from any LLM using the built-in prompt.
+- **Sound** — small reward tones, with a bigger one every 5 correct answers or a 5-day streak.
+
+## Subjects
+
+| Code | Subject | Questions |
+|---|---|---|
+| ACC2023 | Financial Accounting I | 25 |
+| ACC2033 | Accountant in Business | 26 |
+| AIS2043 | Computer Application in Accounting | 23 |
+| FIN1033 | Business Finance | 25 |
+| MPU2222 | Interpersonal Communication Skills | 72 |
+| STA2023 | Statistics | 23 |
+
+## How it works
+
+- Single `index.html` file: no build step, no dependencies, no tracking.
+- Progress lives in `localStorage` under `studySprint.v1` (XP, streak, per-question history, sound and theme settings).
+- A question is identified by a hash of its subject and text. Changing a question's wording or subject creates a new ID, so its saved history starts over — add new questions instead of editing old ones.
+- `Reset progress` clears XP and answer history but keeps imported questions.
+
+## Run locally
+
+Open `index.html` in any modern browser. Some browsers block `localStorage` for `file://` pages; the app warns you when saving is unavailable. Opening it from a local web server avoids that.
+
+## Add your own questions
+
+Use **＋ Add questions** in the app. It shows the JSON format and a prompt you can paste into any LLM. Each question needs `subject`, `question`, 4 `choices`, `answer` and `explanation`; `chapter`, `hint` and `formula` are optional. Imported questions are stored locally in the same browser.
+
+## Deploy
+
+Push `index.html` to a repository and enable GitHub Pages on the `main` branch. That is exactly how the live app above is hosted.
+
+## Licence
+
+Personal study project. Questions are written from the course's own lecture slides.
