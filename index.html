@@ -92,7 +92,7 @@
   .subject-code { font-weight: 600; font-size: 14px; font-variant-numeric: tabular-nums; }
   .subject-name { font-size: 12px; color: var(--muted); line-height: 1.35; }
   .bar { height: 8px; background: #edefec; border-radius: 4px; overflow: hidden; }
-  .bar > span { display: block; height: 100%; border-radius: 4px; transition: width .35s ease; }
+  .bar > span { display: block; height: 100%; border-radius: 4px; background: var(--accent-fill); transition: width .35s ease; }
   .subject-meta { margin-top: auto; display: flex; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
   .footer { margin-top: 28px; text-align: center; }
   .link { background: none; border: 0; color: var(--muted); font-weight: 500; font-size: 13px; cursor: pointer; text-decoration: underline; }
@@ -237,7 +237,7 @@
     --accent: #8fd66a;
     --accent-hover: #a3df84;
     --accent-soft: #22331d;
-    --mark: #2f4a22;
+    --mark: #3c5c2a;
     --blue: #87c8e8;
     --blue-soft: #152730;
     --yellow: #e4bd6e;
@@ -274,6 +274,7 @@
   html[data-theme="dark"] .error-box { border-color: #5a322f; }
   html[data-theme="dark"] .success-box { border-color: #35502a; }
   html[data-theme="dark"] .modal { background: rgba(0,0,0,.7); }
+  html[data-theme="dark"] .modal-card { background: #1d2427; }
   html[data-theme="dark"] .modal-card textarea::placeholder { color: #7e888c; }
 
   @media (max-width: 520px) {
@@ -488,12 +489,12 @@
 /* Subjects                                                            */
 /* ------------------------------------------------------------------ */
 const SUBJECTS = {
-  ACC2023: { name: "Financial Accounting I", icon: "book", color: "#1cb0f6" },
-  ACC2033: { name: "Accountant in Business", icon: "briefcase", color: "#ce82ff" },
-  AIS2043: { name: "Computer Application in Accounting", icon: "monitor", color: "#2b70c9" },
-  FIN1033: { name: "Business Finance", icon: "coins", color: "#ffc800" },
-  MPU2222: { name: "Interpersonal Communication", icon: "message", color: "#ff9600" },
-  STA2023: { name: "Statistics", icon: "chart", color: "#58cc02" }
+  ACC2023: { name: "Financial Accounting I", icon: "book" },
+  ACC2033: { name: "Accountant in Business", icon: "briefcase" },
+  AIS2043: { name: "Computer Application in Accounting", icon: "monitor" },
+  FIN1033: { name: "Business Finance", icon: "coins" },
+  MPU2222: { name: "Interpersonal Communication", icon: "message" },
+  STA2023: { name: "Statistics", icon: "chart" }
 };
 
 const EXAM_TIPS = {
@@ -1053,7 +1054,7 @@ function renderHome() {
               <div class="subject-name">${esc(info.name)}</div>
             </div>
           </div>
-          <div class="bar"><span style="width:${pct}%; background:${info.color}"></span></div>
+          <div class="bar"><span style="width:${pct}%;"></span></div>
           <div class="subject-meta">
             <span>${learned} / ${qs.length} learned</span>
             <span>${qs.length ? "Quick 5" : "No questions yet"}</span>
@@ -1162,7 +1163,7 @@ function renderProfile() {
           <span><svg class="icon" aria-hidden="true"><use href="#i-${info.icon}"/></svg>${esc(s.code)}</span>
           <span>${s.learned}/${s.total}</span>
         </div>
-        <div class="bar"><span style="width:${pct}%; background:${info.color}"></span></div>
+        <div class="bar"><span style="width:${pct}%;"></span></div>
         <div class="profile-subject-meta">${s.answered} seen · ${s.attempts} ${attemptLabel}</div>
       </div>`;
   }).join("");
