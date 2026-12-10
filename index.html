@@ -153,6 +153,15 @@
   }
   .question-text { margin: 0 0 16px; font-size: 20px; font-weight: 600; line-height: 1.4; }
   .choices { display: grid; gap: 8px; margin-bottom: 16px; }
+  .choices-row { grid-template-columns: 1fr 1fr; }
+  .choices-row .choice { text-align: center; font-weight: 600; }
+  .blank-input {
+    width: 100%; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px;
+    font-size: 15px; font-family: inherit; background: var(--card); color: var(--ink); outline: none;
+  }
+  .blank-input:focus { border-color: var(--blue); }
+  .blank-input.correct { border-color: var(--accent); background: var(--accent-soft); }
+  .blank-input.wrong { border-color: var(--red); background: var(--red-soft); }
   .choice {
     width: 100%; text-align: left; background: var(--card); border: 1px solid var(--line);
     border-radius: 10px; padding: 14px 16px; font-size: 15px; font-weight: 500; color: var(--ink);
@@ -217,7 +226,8 @@
     padding: 10px 12px; margin-bottom: 8px;
   }
   .archived-row .subject-top { gap: 10px; }
-  .archive-link { align-self: flex-start; padding: 2px 0; }
+  .archive-btn { color: var(--muted); min-height: 40px; }
+  .archive-btn:hover:not(:disabled) { color: var(--ink); }
   .backup-card { margin-top: 12px; }
   .backup-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
   .backup-actions .btn { flex: 1; min-width: 130px; }
@@ -342,6 +352,7 @@
   <symbol id="i-message" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4V5Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 9h8M8 12h5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
   <symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 20v-6M12 20V6M19 20v-9M3 20h18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
   <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M9.5 19h5M10.5 22h3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  <symbol id="i-archive" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </defs></svg>
 
 <!-- HOME -->
@@ -471,7 +482,7 @@
       <h2>Add questions</h2>
       <button class="icon-btn" id="closeImportBtn" title="Close" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
-    <p>Paste JSON from ChatGPT, Claude, or any LLM. Questions are saved in this browser and mixed into your sprints. Multiple-choice only — each question needs 4 choices.</p>
+    <p>Paste JSON from ChatGPT, Claude, or any LLM. Questions are saved in this browser and mixed into your sprints. Supports multiple choice, true/false, and fill-in-the-blank.</p>
     <div class="howto">
       <strong>How to add questions</strong>
       <ol>
@@ -864,7 +875,21 @@ const EXTRA = [
   { subject: "MPU2222", chapter: "Chapter 7", question: "Which four headings appear in a standard internal memo?", choices: ["To, From, Date, Subject", "Dear, From, Date, Yours sincerely", "To, CC, Enclosure, Appendix", "Title, Abstract, Body, References"], answer: "To, From, Date, Subject", explanation: "A memo opens with a header block of To, From, Date and Subject, not a salutation.", hint: "It starts with people and a topic, not a greeting." },
   { subject: "MPU2222", chapter: "Chapter 7", question: "Which element should a memo leave out?", choices: ["A salutation and complimentary close", "A date line", "A subject line", "The sender's name"], answer: "A salutation and complimentary close", explanation: "Memos are internal documents, so they use a heading block instead of 'Dear…' and 'Yours sincerely'.", hint: "It is internal, so the greeting and sign-off are dropped." },
   { subject: "MPU2222", chapter: "Chapter 7", question: "A memo is mainly used for…", choices: ["Internal communication within an organisation", "A job application to an outside employer", "A complaint to a supplier", "A public advertisement"], answer: "Internal communication within an organisation", explanation: "Memos carry information between colleagues or departments, not to external parties.", hint: "It stays inside the company." },
-  { subject: "MPU2222", chapter: "Chapter 7", question: "In a memo, the opening paragraph should…", choices: ["State the purpose and what the reader needs to do", "Give a long background history", "Repeat the subject line word for word", "List every person copied"], answer: "State the purpose and what the reader needs to do", explanation: "A memo gets to the point immediately: purpose first, then details, then the action or next step.", hint: "Busy readers want the point straight away." }
+  { subject: "MPU2222", chapter: "Chapter 7", question: "In a memo, the opening paragraph should…", choices: ["State the purpose and what the reader needs to do", "Give a long background history", "Repeat the subject line word for word", "List every person copied"], answer: "State the purpose and what the reader needs to do", explanation: "A memo gets to the point immediately: purpose first, then details, then the action or next step.", hint: "Busy readers want the point straight away." },
+  { subject: "MPU2222", chapter: "Chapter 1", type: "tf", question: "Communication is a two-way exchange aimed at mutual understanding.", choices: ["True", "False"], answer: "True", explanation: "Communication involves sending, receiving and feedback, so the meaning is checked by both sides.", hint: "Think about feedback closing the loop." },
+  { subject: "MPU2222", chapter: "Chapter 1", type: "tf", question: "Decoding is the process of turning a message into words or symbols.", choices: ["True", "False"], answer: "False", explanation: "Turning a message into words or symbols is encoding. Decoding is the receiver interpreting the message.", hint: "That job belongs to encoding." },
+  { subject: "MPU2222", chapter: "Chapter 2", type: "tf", question: "In a high-context culture, most meaning is carried by explicit written words.", choices: ["True", "False"], answer: "False", explanation: "High-context cultures rely on relationships, the situation and nonverbal cues; much is left unsaid.", hint: "Look for what is not in the words." },
+  { subject: "MPU2222", chapter: "Chapter 2", type: "tf", question: "Ethnocentrism means judging another culture by the standards of your own culture.", choices: ["True", "False"], answer: "True", explanation: "Ethnocentrism treats your own culture as the normal standard and judges others against it.", hint: "Your culture is the measuring stick." },
+  { subject: "MPU2222", chapter: "Chapter 3", type: "tf", question: "When words and body language disagree, people usually believe the nonverbal cues.", choices: ["True", "False"], answer: "True", explanation: "When verbal and nonverbal messages conflict, receivers tend to trust the nonverbal channel.", hint: "Which channel wins when they clash?" },
+  { subject: "MPU2222", chapter: "Chapter 1", type: "blank", question: "The _____ self is built from how other people respond to us, like seeing ourselves in a mirror.", choices: [], answer: "looking-glass", explanation: "The looking-glass self forms as we imagine how others see us and react to us.", hint: "Other people act as the mirror." },
+  { subject: "MPU2222", chapter: "Chapter 1", type: "blank", question: "Voluntarily sharing personal information to build trust and intimacy is known as _____.", choices: [], answer: "self-disclosure", explanation: "Self-disclosure is deliberate sharing of private information, usually gradual and reciprocal.", hint: "It is the act of revealing something personal." },
+  { subject: "MPU2222", chapter: "Chapter 2", type: "blank", question: "Treating a whole cultural group as if everyone in it is identical is _____.", choices: [], answer: "stereotyping", explanation: "Stereotyping applies one fixed generalisation to every member of a group.", hint: "It treats a whole group as identical." },
+  { subject: "MPU2222", chapter: "Chapter 3", type: "blank", question: "Touch, such as handshakes and hugs, is the nonverbal channel called _____.", choices: [], answer: "haptics", explanation: "Haptics covers communication through physical touch.", hint: "It is about touch." },
+  { subject: "MPU2222", chapter: "Chapter 3", type: "blank", question: "_____ is the nonverbal channel about how people use time to signal urgency or respect.", choices: [], answer: "chronemics", explanation: "Chronemics studies time use, such as punctuality, waiting and response speed.", hint: "It relates to time." },
+  { subject: "ACC2023", chapter: "Chapter 6", type: "tf", question: "A suspense account is opened when the trial balance does not balance.", choices: ["True", "False"], answer: "True", explanation: "The suspense account holds the difference temporarily while the error is found.", hint: "It parks the difference until the cause is found." },
+  { subject: "ACC2023", chapter: "Chapter 2", type: "blank", question: "Recording both the debit and credit sides of every transaction is called double _____.", choices: [], answer: "entry", explanation: "Double entry records each transaction as a debit and a matching credit.", hint: "Every transaction has two sides." },
+  { subject: "STA2023", chapter: "Chapter 1", type: "tf", question: "A sample is a portion of the population being studied.", choices: ["True", "False"], answer: "True", explanation: "The population is everyone of interest; a sample is the part actually studied.", hint: "Part versus the whole." },
+  { subject: "FIN1033", chapter: "Investment criteria", type: "blank", question: "The discount rate that makes a project's NPV equal to zero is its internal rate of _____.", choices: [], answer: "return", explanation: "IRR is the rate r where NPV = 0, so the project exactly breaks even in present-value terms.", hint: "It is the break-even discount rate." }
 ];
 
 const BANK = SEED.concat(EXTRA);
@@ -939,10 +964,15 @@ function prepare(q) {
   return Object.assign({}, q, { answer: String(q.answer) });
 }
 
+function questionType(q) {
+  if (q.type === "blank" || q.type === "tf") return q.type;
+  return Array.isArray(q.choices) && q.choices.length === 2 ? "tf" : "mcq";
+}
+
 function allQuestions() {
   const map = new Map();
   for (const q of BANK.concat(store.imported)) {
-    if (!Array.isArray(q.choices) || !q.choices.length) continue;
+    if (questionType(q) !== "blank" && (!Array.isArray(q.choices) || !q.choices.length)) continue;
     map.set(qid(q), prepare(q));
   }
   return Array.from(map.values());
@@ -987,7 +1017,12 @@ function normalizeSubject(raw) {
   return byPrefix || null;
 }
 
+function normalizeBlank(value) {
+  return String(value || "").trim().toLowerCase().replace(/\s+/g, " ").replace(/[.!?]+$/, "");
+}
+
 function isCorrect(q, value) {
+  if (questionType(q) === "blank") return normalizeBlank(q.answer) === normalizeBlank(value);
   return q.answer === value;
 }
 
@@ -1117,7 +1152,7 @@ function renderHome() {
           </div>
         </button>
         <button class="btn ghost" data-challenge="${esc(code)}"${disabled}><svg class="icon" aria-hidden="true"><use href="#i-shuffle"/></svg> Challenge · 10</button>
-        <button type="button" class="link archive-link" data-archive="${esc(code)}">Archive</button>
+        <button type="button" class="btn ghost archive-btn" data-archive="${esc(code)}"><svg class="icon" aria-hidden="true"><use href="#i-archive"/></svg> Archive subject</button>
       </div>`;
   }).join("");
   const archivedCodes = Object.keys(SUBJECTS).filter(isSubjectArchived);
@@ -1333,7 +1368,9 @@ function renderQuestion() {
   document.getElementById("quizProgress").style.width = Math.round((session.index / total) * 100) + "%";
   document.getElementById("quizCount").textContent = (session.index + 1) + "/" + total;
 
-  document.getElementById("quizSubject").textContent = q.subject + (q.chapter ? " · " + q.chapter : "");
+  const type = questionType(q);
+  const typeLabel = type === "tf" ? " · True/false" : type === "blank" ? " · Fill in the blank" : "";
+  document.getElementById("quizSubject").textContent = q.subject + (q.chapter ? " · " + q.chapter : "") + typeLabel;
   document.getElementById("questionText").textContent = q.question;
 
   const choicesEl = document.getElementById("choices");
@@ -1345,6 +1382,7 @@ function renderQuestion() {
   const hintBox = document.getElementById("hintBox");
 
   choicesEl.innerHTML = "";
+  choicesEl.className = "choices" + (type === "tf" ? " choices-row" : "");
   feedback.className = "feedback hidden";
   feedback.innerHTML = "";
   nextBtn.classList.add("hidden");
@@ -1357,6 +1395,26 @@ function renderQuestion() {
   hintBox.classList.add("hidden");
   selected = null;
   answered = false;
+
+  if (type === "blank") {
+    const input = document.createElement("input");
+    input.type = "text";
+    input.id = "blankInput";
+    input.className = "blank-input";
+    input.placeholder = "Type your answer";
+    input.setAttribute("aria-label", "Your answer");
+    input.autocomplete = "off";
+    input.addEventListener("input", () => {
+      selected = input.value.trim() ? input.value.trim() : null;
+      checkBtn.disabled = !selected;
+    });
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && selected !== null) submitAnswer(selected);
+    });
+    choicesEl.appendChild(input);
+    input.focus();
+    return;
+  }
 
   for (const choice of shuffle(q.choices)) {
     const button = document.createElement("button");
@@ -1409,6 +1467,11 @@ function submitAnswer(value) {
     button.disabled = true;
     if (isCorrect(q, button.dataset.choice)) button.classList.add("correct");
     else if (button.dataset.choice === value) button.classList.add("wrong");
+  }
+  const blankInput = document.getElementById("blankInput");
+  if (blankInput) {
+    blankInput.disabled = true;
+    blankInput.classList.add(ok ? "correct" : "wrong");
   }
 
   if (ok) {
@@ -1472,8 +1535,8 @@ Each object must use this schema:
 }
 Rules:
 - subject must be one of: ACC2023, ACC2033, AIS2043, FIN1033, MPU2222, STA2023.
-- Every question must be multiple choice with exactly 4 choices.
-- "answer" must exactly match one of the choices.
+- "type" is optional. Use "mcq" (default) with exactly 4 choices; "tf" for true/false with choices ["True", "False"]; or "blank" for fill-in-the-blank where the question contains _____ and "answer" is the missing word or short phrase (no choices needed).
+- For mcq/tf, "answer" must exactly match one of the choices.
 - Mix definitions, calculations, and short scenario questions.
 - For calculation questions, include "formula" with the formula needed.
 - For theory questions, include "hint" that nudges the idea without stating the answer.
@@ -1527,17 +1590,21 @@ function parseImport(text) {
     const explanation = String(raw.explanation || "").trim();
     const chapter = String(raw.chapter || "").trim();
 
-    const choices = Array.isArray(raw.choices)
+    const type = raw.type === "blank" ? "blank" : raw.type === "tf" ? "tf" : "mcq";
+    let choices = Array.isArray(raw.choices)
       ? raw.choices.map((c) => String(c).trim()).filter(Boolean)
       : [];
-    if (choices.length < 2) throw new Error("Question " + number + ": provide at least 2 choices. Fill-in-the-blank is not supported.");
-    if (typeof raw.answer !== "string") throw new Error("Question " + number + ": \"answer\" must be one of the choices.");
+    if (type === "tf" && !choices.length) choices = ["True", "False"];
+    if (type !== "blank" && choices.length < 2) throw new Error("Question " + number + ": provide at least 2 choices, or use type \"blank\" with an \"answer\" word.");
+    if (typeof raw.answer !== "string") throw new Error("Question " + number + ": \"answer\" must be a string.");
     const answer = raw.answer.trim();
-    if (!choices.includes(answer)) throw new Error("Question " + number + ": \"answer\" must exactly match one of the choices.");
+    if (!answer) throw new Error("Question " + number + ": missing \"answer\".");
+    if (type !== "blank" && !choices.includes(answer)) throw new Error("Question " + number + ": \"answer\" must exactly match one of the choices.");
+    if (type === "blank") choices = [];
     const detail = String(raw.detail || "").trim();
     const formula = String(raw.formula || "").trim();
     const hint = String(raw.hint || "").trim();
-    return { subject: subject, chapter: chapter, question: question, choices: choices, answer: answer, explanation: explanation, detail: detail, formula: formula, hint: hint };
+    return { subject: subject, chapter: chapter, type: type, question: question, choices: choices, answer: answer, explanation: explanation, detail: detail, formula: formula, hint: hint };
   });
 }
 
@@ -1778,7 +1845,7 @@ restoreFile.addEventListener("change", async () => {
     if (!confirm("Replace your current questions, XP and history with this backup? This cannot be undone.")) return;
     store = Object.assign(defaultStore(), data);
     if (!store.answers || typeof store.answers !== "object") store.answers = {};
-    store.imported = (Array.isArray(store.imported) ? store.imported : []).filter((q) => q && typeof q.question === "string" && Array.isArray(q.choices));
+    store.imported = (Array.isArray(store.imported) ? store.imported : []).filter((q) => q && typeof q.question === "string" && (Array.isArray(q.choices) || q.type === "blank"));
     saveStore();
     renderHome();
     renderProfile();

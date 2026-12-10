@@ -10,7 +10,8 @@ Five questions, about two minutes. Every answer is saved in your browser, so pro
 
 - **Quick 5** — picks the questions you are weakest on first.
 - **Courses on/off** — use the switch in the top-right of a subject card. A course that is off is greyed out, its Quick 5 and Challenge buttons are disabled, and it is left out of mixed sprints. Progress for it is kept. If every course is off, the mixed sprint button is disabled too.
-- **Archive subjects** — finished courses can be archived with the Archive link under a card's Challenge button. Archived subjects move to an Archived section at the bottom of the home screen and are excluded from sprints, mixed sets and Profile until you unarchive them. Answers are kept.
+- **Archive subjects** — finished courses can be archived with the Archive button under a card's Challenge button. Archived subjects move to an Archived section at the bottom of the home screen and are excluded from sprints, mixed sets and Profile until you unarchive them. Answers are kept.
+- **Question types** — multiple choice, true/false, and fill-in-the-blank (type the missing word; case and extra spaces don't matter).
 - **Challenge · 10** — 10 random questions from one subject, with question order fully shuffled on every run. Answer choices are always shuffled too.
 - **Exam tips** — paper structure and what to prepare for each section.
 - **Hints** — a nudge for theory questions and the formula for calculations, without giving the answer away.
@@ -24,12 +25,12 @@ Five questions, about two minutes. Every answer is saved in your browser, so pro
 
 | Code | Subject | Questions |
 |---|---|---|
-| ACC2023 | Financial Accounting I | 25 |
+| ACC2023 | Financial Accounting I | 27 |
 | ACC2033 | Accountant in Business | 26 |
 | AIS2043 | Computer Application in Accounting | 23 |
-| FIN1033 | Business Finance | 25 |
-| MPU2222 | Interpersonal Communication Skills | 72 |
-| STA2023 | Statistics | 23 |
+| FIN1033 | Business Finance | 26 |
+| MPU2222 | Interpersonal Communication Skills | 82 |
+| STA2023 | Statistics | 24 |
 
 ## How it works
 
@@ -44,7 +45,7 @@ Open `index.html` in any modern browser. Some browsers block `localStorage` for 
 
 ## Add your own questions
 
-Use **＋ Add questions** in the app. It shows the JSON format and a prompt you can paste into any LLM. Each question needs `subject`, `question`, 4 `choices`, `answer` and `explanation`; `chapter`, `hint` and `formula` are optional. Imported questions are stored locally in the same browser.
+Use **＋ Add questions** in the app. It shows the JSON format and a prompt you can paste into any LLM. Each question needs `subject`, `question`, `answer` and `explanation`; multiple-choice questions also need 4 `choices`. Set `type` to `"tf"` for true/false or `"blank"` for fill-in-the-blank (question contains `_____`, no choices needed). `chapter`, `hint` and `formula` are optional. Imported questions are stored locally in the same browser.
 
 ## Deploy
 
