@@ -432,7 +432,7 @@
     <div class="profile-card">
       <h2>Strength map</h2>
       <div id="radarWrap"></div>
-      <p class="profile-note">Each point is the share of that subject’s questions you have answered correctly at least once. A bigger shape means stronger recall.</p>
+      <p class="profile-note">Each point is a study habit across your switched-on courses: how much you have seen, learned and got right, how often you revisit questions, how recent your study is, and your streak. A bigger shape means stronger overall habits.</p>
     </div>
     <div class="profile-card">
       <h2>By subject</h2>
@@ -1145,21 +1145,47 @@ function radarSvg(stats) {
     const [x, y] = point(i, 1);
     return `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" class="grid-line" stroke-width="1"/>`;
   }).join("");
-  const dataPoints = stats.map((s, i) => point(i, Math.max(0, Math.min(1, s.mastery))).join(",")).join(" ");
+  const dataPoints = stats.map((s, i) => point(i, Math.max(0, Math.min(1, s.value))).join(",")).join(" ");
   const dots = stats.map((s, i) => {
-    if (s.mastery <= 0) return "";
-    const [x, y] = point(i, s.mastery);
+    if (s.value <= 0) return "";
+    const [x, y] = point(i, s.value);
     return `<circle cx="${x}" cy="${y}" r="3" class="dot"/>`;
   }).join("");
   const labels = stats.map((s, i) => {
     const [x, y] = point(i, 1.18);
-    return `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle">${esc(s.code)}</text>`;
+    return `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle">${esc(s.label)}</text>`;
   }).join("");
   return `<svg class="radar" viewBox="0 0 320 320" role="img" aria-label="Strength radar chart">${grid}${axes}<polygon points="${dataPoints}" class="area"/>${dots}${labels}</svg>`;
 }
 
+function habitMetrics() {
+  const codes = Object.keys(SUBJECTS).filter((code) => !isSubjectOff(code));
+  let total = 0, answered = 0, learned = 0, revisited = 0, recent = 0;
+  const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+  for (const code of codes) {
+    for (const q of questionsFor(code)) {
+      total += 1;
+      const record = store.answers[qid(q)];
+      if (!record || !record.attempts) continue;
+      answered += 1;
+      if (record.correct) learned += 1;
+      if (record.attempts >= 2) revisited += 1;
+      if (record.lastSeen >= weekAgo) recent += 1;
+    }
+  }
+  const share = (n, d) => (d ? n / d : 0);
+  return [
+    { label: "Coverage", value: share(answered, total) },
+    { label: "Mastery", value: share(learned, total) },
+    { label: "Accuracy", value: share(learned, answered) },
+    { label: "Revisited", value: share(revisited, answered) },
+    { label: "Recent", value: share(recent, answered) },
+    { label: "Streak", value: Math.min(1, effectiveStreak() / 7) }
+  ];
+}
+
 function renderProfile() {
-  const stats = Object.keys(SUBJECTS).map(subjectStats);
+  const stats = Object.keys(SUBJECTS).filter((code) => !isSubjectOff(code)).map(subjectStats);
   const totalQs = stats.reduce((sum, s) => sum + s.total, 0);
   const totalLearned = stats.reduce((sum, s) => sum + s.learned, 0);
   const totalAnswered = stats.reduce((sum, s) => sum + s.answered, 0);
@@ -1168,7 +1194,9 @@ function renderProfile() {
   const active = stats.filter((s) => s.answered > 0);
 
   let subtitle = "Answer a sprint to start your strength map.";
-  if (active.length) {
+  if (!stats.length) {
+    subtitle = "All courses are off. Turn one on from the home screen to see your profile.";
+  } else if (active.length) {
     const best = active.reduce((a, b) => (b.mastery > a.mastery ? b : a));
     const worst = active.reduce((a, b) => (b.mastery < a.mastery ? b : a));
     if (best.code === worst.code) {
@@ -1191,9 +1219,9 @@ function renderProfile() {
     `<div class="profile-stat"><strong>${esc(card.value)}</strong><span>${card.label}</span></div>`
   ).join("");
 
-  document.getElementById("radarWrap").innerHTML = radarSvg(stats);
+  document.getElementById("radarWrap").innerHTML = radarSvg(habitMetrics());
 
-  document.getElementById("profileSubjects").innerHTML = stats.map((s) => {
+  document.getElementById("profileSubjects").innerHTML = stats.length ? stats.map((s) => {
     const info = SUBJECTS[s.code];
     const pct = Math.round(s.mastery * 100);
     const attemptLabel = s.attempts === 1 ? "attempt" : "attempts";
@@ -1206,7 +1234,7 @@ function renderProfile() {
         <div class="bar"><span style="width:${pct}%;"></span></div>
         <div class="profile-subject-meta">${s.answered} seen · ${s.attempts} ${attemptLabel}</div>
       </div>`;
-  }).join("");
+  }).join("") : `<p class="profile-note">All courses are off. Turn one on from the home screen.</p>`;
 }
 
 /* ------------------------------------------------------------------ */

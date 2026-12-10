@@ -13,7 +13,7 @@ Five questions, about two minutes. Every answer is saved in your browser, so pro
 - **Challenge · 10** — 10 random questions from one subject, with question order fully shuffled on every run. Answer choices are always shuffled too.
 - **Exam tips** — paper structure and what to prepare for each section.
 - **Hints** — a nudge for theory questions and the formula for calculations, without giving the answer away.
-- **Profile** — XP, streak, mastery per subject and a strength map radar chart.
+- **Profile** — XP, streak, mastery per switched-on subject and a study-habits radar chart (coverage, mastery, accuracy, revisiting, recency, streak).
 - **Dark mode** — saved with your progress.
 - **Add questions** — paste JSON from any LLM using the built-in prompt.
 - **Backup & restore** — download one JSON file with your added questions, XP, streak and answer history, then restore it any time (Profile → Backup & restore).
