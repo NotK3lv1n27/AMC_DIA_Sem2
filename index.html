@@ -40,7 +40,7 @@
     min-height: 100vh;
     -webkit-font-smoothing: antialiased;
   }
-  button { font-family: inherit; }
+  button { font-family: inherit; color: inherit; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .screen { max-width: 760px; margin: 0 auto; padding: 24px 16px 48px; }
   .hidden { display: none !important; }
@@ -73,8 +73,24 @@
   .head-actions .btn { padding: 7px 11px; font-size: 13px; }
 
   .subject-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(228px, 1fr)); gap: 12px; align-items: stretch; }
-  .subject-wrap { display: flex; flex-direction: column; gap: 8px; }
+  .subject-wrap { display: flex; flex-direction: column; gap: 8px; position: relative; }
   .subject-wrap .btn { width: 100%; }
+  .subject-wrap.is-off .subject-card,
+  .subject-wrap.is-off .btn { opacity: .55; }
+  .course-toggle { position: absolute; top: 10px; right: 10px; z-index: 2; display: inline-flex; cursor: pointer; }
+  .course-toggle input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+  .course-toggle .switch {
+    width: 36px; height: 20px; border-radius: 10px; display: inline-block; position: relative;
+    background: #d8dcd9; border: 1px solid var(--line); transition: background .15s ease, border-color .15s ease;
+  }
+  .course-toggle .switch::after {
+    content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%;
+    background: #fff; border: 1px solid var(--line); transition: transform .15s ease;
+  }
+  .course-toggle input:checked + .switch { background: var(--accent-fill); border-color: var(--accent-fill); }
+  .course-toggle input:checked + .switch::after { transform: translateX(16px); border-color: transparent; }
+  .course-toggle input:focus-visible + .switch { outline: 2px solid var(--accent); outline-offset: 2px; }
+  html[data-theme="dark"] .course-toggle .switch { background: #2f383c; }
   .subject-card {
     flex: 1; display: flex; flex-direction: column; gap: 12px;
     text-align: left; background: var(--card); border: 1px solid var(--line);
@@ -189,7 +205,7 @@
   .profile-card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
   .profile-card h2 { margin: 0 0 10px; font-size: 15px; font-weight: 600; }
   .radar { width: 100%; height: auto; display: block; }
-  .radar text { fill: var(--muted); font-size: 10px; font-weight: 500; }
+  .radar text { fill: var(--muted); font-size: 11px; font-weight: 500; }
   .radar .grid-line { stroke: var(--line); }
   .radar .area { fill: rgba(88, 204, 2, .16); stroke: var(--accent-fill); stroke-width: 2; stroke-linejoin: round; }
   .radar .dot { fill: var(--accent-fill); }
@@ -234,48 +250,49 @@
   /* Dark theme */
   html[data-theme="dark"] {
     color-scheme: dark;
-    --accent: #8fd66a;
-    --accent-hover: #a3df84;
-    --accent-soft: #22331d;
+    --accent: #a5e184;
+    --accent-hover: #bdeaa0;
+    --accent-soft: #263a20;
     --mark: #3c5c2a;
-    --blue: #87c8e8;
-    --blue-soft: #152730;
-    --yellow: #e4bd6e;
-    --yellow-soft: #302914;
-    --red: #ff9a92;
-    --red-soft: #3a2220;
-    --ink: #e6eae8;
-    --muted: #9aa4a8;
-    --line: #2b3235;
+    --blue: #9fd2ee;
+    --blue-soft: #182e3b;
+    --yellow: #f0cd82;
+    --yellow-soft: #362c15;
+    --red: #ffa79e;
+    --red-soft: #402624;
+    --ink: #f2f5f3;
+    --muted: #b4bec3;
+    --line: #3d474d;
     --bg: #101417;
     --card: #181d20;
   }
   html[data-theme="dark"] .stat .icon { color: var(--muted); }
   html[data-theme="dark"] .subject-card:hover:not(:disabled) { border-color: #3b4448; }
   html[data-theme="dark"] .subject-card:active:not(:disabled) { background: #1f2529; }
-  html[data-theme="dark"] .bar { background: #262c2f; }
+  html[data-theme="dark"] .bar { background: #2f383c; }
   html[data-theme="dark"] .btn.primary { background: #e9ede9; color: #121614; }
   html[data-theme="dark"] .btn.primary:not(:disabled):hover { background: #f4f7f4; }
-  html[data-theme="dark"] .btn.primary:disabled { background: #232a2d; color: #6f7a7e; }
+  html[data-theme="dark"] .btn.primary:disabled { background: #2a3134; color: #aeb8bd; }
   html[data-theme="dark"] .hint-btn,
-  html[data-theme="dark"] .hint-box { border-color: #5a4a1e; }
-  html[data-theme="dark"] .hint-btn:hover { background: #3a3118; }
+  html[data-theme="dark"] .hint-box { border-color: #6b5a26; }
+  html[data-theme="dark"] .hint-btn:hover { background: #42381b; }
   html[data-theme="dark"] .btn.ghost { background: var(--card); }
-  html[data-theme="dark"] .btn.danger { border-color: #5c3330; }
+  html[data-theme="dark"] .btn.danger { border-color: #6e3d3a; }
   html[data-theme="dark"] .icon-btn:hover { background: #1f2529; color: var(--ink); }
-  html[data-theme="dark"] .pill { background: #22282b; }
+  html[data-theme="dark"] .pill { background: #242c30; }
   html[data-theme="dark"] .choice:hover:not(:disabled) { background: #1f2529; }
-  html[data-theme="dark"] .feedback.good { border-color: #35502a; }
-  html[data-theme="dark"] .feedback.bad { border-color: #5a322f; }
-  html[data-theme="dark"] .hint-box { color: #f0d79a; }
-  html[data-theme="dark"] .detail { background: #1f2528; }
-  html[data-theme="dark"] .howto { border-color: #274556; }
-  html[data-theme="dark"] .storage-warning { border-color: #5c4a1e; }
-  html[data-theme="dark"] .error-box { border-color: #5a322f; }
-  html[data-theme="dark"] .success-box { border-color: #35502a; }
+  html[data-theme="dark"] .feedback.good { border-color: #3d5c2e; }
+  html[data-theme="dark"] .feedback.bad { border-color: #6e3d3a; }
+  html[data-theme="dark"] .hint-box { color: #f7e3ac; }
+  html[data-theme="dark"] .detail { background: #222a2d; }
+  html[data-theme="dark"] .howto { border-color: #2f556e; }
+  html[data-theme="dark"] .storage-warning { border-color: #6b5a26; }
+  html[data-theme="dark"] .error-box { border-color: #6e3d3a; }
+  html[data-theme="dark"] .success-box { border-color: #3d5c2e; }
   html[data-theme="dark"] .modal { background: rgba(0,0,0,.7); }
   html[data-theme="dark"] .modal-card { background: #1d2427; }
-  html[data-theme="dark"] .modal-card textarea::placeholder { color: #7e888c; }
+  html[data-theme="dark"] .modal-card textarea::placeholder { color: #aeb8bd; }
+  html[data-theme="dark"] .radar text { fill: #c9d1d4; }
 
   @media (max-width: 520px) {
     .topbar { gap: 8px; }
@@ -833,7 +850,11 @@ const STORAGE_KEY = "studySprint.v1";
 let storageOk = true;
 
 function defaultStore() {
-  return { xp: 0, streak: 0, lastDay: null, answers: {}, imported: [], soundOn: true, dark: false };
+  return { xp: 0, streak: 0, lastDay: null, answers: {}, imported: [], soundOn: true, dark: false, offSubjects: [] };
+}
+
+function isSubjectOff(code) {
+  return Array.isArray(store.offSubjects) && store.offSubjects.includes(code);
 }
 
 function loadStore() {
@@ -1043,9 +1064,14 @@ function renderHome() {
     const qs = questionsFor(code);
     const learned = qs.filter((q) => store.answers[qid(q)] && store.answers[qid(q)].correct).length;
     const pct = qs.length ? Math.round((learned / qs.length) * 100) : 0;
-    const disabled = qs.length === 0 ? " disabled" : "";
+    const off = isSubjectOff(code);
+    const disabled = (qs.length === 0 || off) ? " disabled" : "";
     return `
-      <div class="subject-wrap">
+      <div class="subject-wrap${off ? " is-off" : ""}">
+        <label class="course-toggle" title="${esc(code)} ${off ? "is off. Turn it back on" : "is on. Turn it off"}">
+          <input type="checkbox" data-course-toggle="${esc(code)}"${off ? "" : " checked"} aria-label="${esc(code)} course enabled">
+          <span class="switch" aria-hidden="true"></span>
+        </label>
         <button class="subject-card" data-subject="${esc(code)}"${disabled}>
           <div class="subject-top">
             <div class="subject-icon"><svg class="icon" aria-hidden="true"><use href="#i-${info.icon}"/></svg></div>
@@ -1057,12 +1083,13 @@ function renderHome() {
           <div class="bar"><span style="width:${pct}%;"></span></div>
           <div class="subject-meta">
             <span>${learned} / ${qs.length} learned</span>
-            <span>${qs.length ? "Quick 5" : "No questions yet"}</span>
+            <span>${off ? "Off" : qs.length ? "Quick 5" : "No questions yet"}</span>
           </div>
         </button>
         <button class="btn ghost" data-challenge="${esc(code)}"${disabled}><svg class="icon" aria-hidden="true"><use href="#i-shuffle"/></svg> Challenge · 10</button>
       </div>`;
   }).join("");
+  document.getElementById("mixedBtn").disabled = !Object.keys(SUBJECTS).some((code) => !isSubjectOff(code) && questionsFor(code).length);
   updateSoundButtons();
 }
 
@@ -1175,6 +1202,7 @@ function renderProfile() {
 function pickQuestions(subject, count) {
   let pool = allQuestions();
   if (subject) pool = pool.filter((q) => q.subject === subject);
+  else pool = pool.filter((q) => !isSubjectOff(q.subject));
 
   const scored = pool.map((q) => {
     const record = store.answers[qid(q)];
@@ -1202,11 +1230,15 @@ function pickQuestions(subject, count) {
 }
 
 function startSession(subject, challenge) {
+  if (subject && isSubjectOff(subject)) {
+    alert(subject + " is turned off. Switch it on in the top-right of its card first.");
+    return;
+  }
   const questions = challenge
     ? shuffle(questionsFor(subject)).slice(0, 10)
     : pickQuestions(subject, 5);
   if (!questions.length) {
-    alert("No questions for this subject yet. Add some with the import button.");
+    alert(!subject ? "No questions to study. Turn at least one course on first." : "No questions for this subject yet. Add some with the import button.");
     return;
   }
   session = { questions: questions, index: 0, correct: 0, xp: 0, subject: subject || null, challenge: !!challenge };
@@ -1493,6 +1525,18 @@ document.getElementById("subjectGrid").addEventListener("click", (event) => {
   const card = event.target.closest(".subject-card");
   if (card && !card.disabled) startSession(card.dataset.subject);
 });
+document.getElementById("subjectGrid").addEventListener("change", (event) => {
+  const toggle = event.target.closest("[data-course-toggle]");
+  if (!toggle) return;
+  const code = toggle.dataset.courseToggle;
+  const off = Array.isArray(store.offSubjects) ? store.offSubjects.slice() : [];
+  const at = off.indexOf(code);
+  if (toggle.checked && at >= 0) off.splice(at, 1);
+  if (!toggle.checked && at < 0) off.push(code);
+  store.offSubjects = off;
+  saveStore();
+  renderHome();
+});
 document.getElementById("importBtn").addEventListener("click", openImport);
 document.getElementById("closeImportBtn").addEventListener("click", closeImport);
 document.getElementById("cancelImportBtn").addEventListener("click", closeImport);
@@ -1605,8 +1649,10 @@ document.getElementById("summaryProfileBtn").addEventListener("click", () => sho
 document.getElementById("resetBtn").addEventListener("click", () => {
   if (!confirm("Reset XP, streak, and all answer history? Imported questions will be kept.")) return;
   const dark = store.dark;
+  const offSubjects = store.offSubjects;
   store = defaultStore();
   store.dark = dark;
+  store.offSubjects = offSubjects;
   saveStore();
   renderHome();
   updateSoundButtons();

@@ -9,7 +9,8 @@ Five questions, about two minutes. Every answer is saved in your browser, so pro
 ## Features
 
 - **Quick 5** — picks the questions you are weakest on first.
-- **🎲 Challenge · 10** — 10 random questions from one subject, with question order fully shuffled on every run. Answer choices are always shuffled too.
+- **Courses on/off** — use the switch in the top-right of a subject card. A course that is off is greyed out, its Quick 5 and Challenge buttons are disabled, and it is left out of mixed sprints. Progress for it is kept. If every course is off, the mixed sprint button is disabled too.
+- **Challenge · 10** — 10 random questions from one subject, with question order fully shuffled on every run. Answer choices are always shuffled too.
 - **Exam tips** — paper structure and what to prepare for each section.
 - **Hints** — a nudge for theory questions and the formula for calculations, without giving the answer away.
 - **Profile** — XP, streak, mastery per subject and a strength map radar chart.
