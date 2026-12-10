@@ -210,6 +210,14 @@
   .radar .area { fill: rgba(88, 204, 2, .16); stroke: var(--accent-fill); stroke-width: 2; stroke-linejoin: round; }
   .radar .dot { fill: var(--accent-fill); }
   .profile-note { font-size: 12px; color: var(--muted); margin: 8px 0 0; line-height: 1.45; }
+  .archived-section { margin-top: 28px; }
+  .archived-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px 12px; margin-bottom: 8px;
+  }
+  .archived-row .subject-top { gap: 10px; }
+  .archive-link { align-self: flex-start; padding: 2px 0; }
   .backup-card { margin-top: 12px; }
   .backup-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
   .backup-actions .btn { flex: 1; min-width: 130px; }
@@ -367,6 +375,11 @@
     </div>
   </div>
   <div id="subjectGrid" class="subject-grid"></div>
+
+  <div id="archivedSection" class="archived-section hidden">
+    <div class="section-head"><h2>Archived</h2></div>
+    <div id="archivedList"></div>
+  </div>
 
   <div class="footer">
     <button class="link" id="resetBtn">Reset progress</button>
@@ -863,11 +876,15 @@ const STORAGE_KEY = "studySprint.v1";
 let storageOk = true;
 
 function defaultStore() {
-  return { xp: 0, streak: 0, lastDay: null, answers: {}, imported: [], soundOn: true, dark: false, offSubjects: [] };
+  return { xp: 0, streak: 0, lastDay: null, answers: {}, imported: [], soundOn: true, dark: false, offSubjects: [], archived: [] };
+}
+
+function isSubjectArchived(code) {
+  return Array.isArray(store.archived) && store.archived.includes(code);
 }
 
 function isSubjectOff(code) {
-  return Array.isArray(store.offSubjects) && store.offSubjects.includes(code);
+  return isSubjectArchived(code) || (Array.isArray(store.offSubjects) && store.offSubjects.includes(code));
 }
 
 function loadStore() {
@@ -1072,7 +1089,7 @@ function renderHome() {
   document.getElementById("storageWarning").classList.toggle("hidden", storageOk);
 
   const grid = document.getElementById("subjectGrid");
-  grid.innerHTML = Object.keys(SUBJECTS).map((code) => {
+  grid.innerHTML = Object.keys(SUBJECTS).filter((code) => !isSubjectArchived(code)).map((code) => {
     const info = SUBJECTS[code];
     const qs = questionsFor(code);
     const learned = qs.filter((q) => store.answers[qid(q)] && store.answers[qid(q)].correct).length;
@@ -1100,6 +1117,23 @@ function renderHome() {
           </div>
         </button>
         <button class="btn ghost" data-challenge="${esc(code)}"${disabled}><svg class="icon" aria-hidden="true"><use href="#i-shuffle"/></svg> Challenge · 10</button>
+        <button type="button" class="link archive-link" data-archive="${esc(code)}">Archive</button>
+      </div>`;
+  }).join("");
+  const archivedCodes = Object.keys(SUBJECTS).filter(isSubjectArchived);
+  document.getElementById("archivedSection").classList.toggle("hidden", !archivedCodes.length);
+  document.getElementById("archivedList").innerHTML = archivedCodes.map((code) => {
+    const info = SUBJECTS[code];
+    return `
+      <div class="archived-row">
+        <div class="subject-top">
+          <div class="subject-icon"><svg class="icon" aria-hidden="true"><use href="#i-${info.icon}"/></svg></div>
+          <div>
+            <div class="subject-code">${esc(code)}</div>
+            <div class="subject-name">${esc(info.name)} · ${questionsFor(code).length} questions</div>
+          </div>
+        </div>
+        <button type="button" class="btn ghost" data-unarchive="${esc(code)}">Unarchive</button>
       </div>`;
   }).join("");
   document.getElementById("mixedBtn").disabled = !Object.keys(SUBJECTS).some((code) => !isSubjectOff(code) && questionsFor(code).length);
@@ -1195,7 +1229,7 @@ function renderProfile() {
 
   let subtitle = "Answer a sprint to start your strength map.";
   if (!stats.length) {
-    subtitle = "All courses are off. Turn one on from the home screen to see your profile.";
+    subtitle = "All courses are off or archived. Turn one back on from the home screen to see your profile.";
   } else if (active.length) {
     const best = active.reduce((a, b) => (b.mastery > a.mastery ? b : a));
     const worst = active.reduce((a, b) => (b.mastery < a.mastery ? b : a));
@@ -1234,7 +1268,7 @@ function renderProfile() {
         <div class="bar"><span style="width:${pct}%;"></span></div>
         <div class="profile-subject-meta">${s.answered} seen · ${s.attempts} ${attemptLabel}</div>
       </div>`;
-  }).join("") : `<p class="profile-note">All courses are off. Turn one on from the home screen.</p>`;
+  }).join("") : `<p class="profile-note">All courses are off or archived. Turn one back on from the home screen.</p>`;
 }
 
 /* ------------------------------------------------------------------ */
@@ -1558,6 +1592,16 @@ function closeTips() {
 /* ------------------------------------------------------------------ */
 document.getElementById("mixedBtn").addEventListener("click", () => startSession(null));
 document.getElementById("subjectGrid").addEventListener("click", (event) => {
+  const arch = event.target.closest("[data-archive]");
+  if (arch) {
+    const code = arch.dataset.archive;
+    if (!Array.isArray(store.archived)) store.archived = [];
+    if (!store.archived.includes(code)) store.archived.push(code);
+    store.offSubjects = (Array.isArray(store.offSubjects) ? store.offSubjects : []).filter((c) => c !== code);
+    saveStore();
+    renderHome();
+    return;
+  }
   const challenge = event.target.closest("[data-challenge]");
   if (challenge && !challenge.disabled) {
     startSession(challenge.dataset.challenge, true);
@@ -1565,6 +1609,13 @@ document.getElementById("subjectGrid").addEventListener("click", (event) => {
   }
   const card = event.target.closest(".subject-card");
   if (card && !card.disabled) startSession(card.dataset.subject);
+});
+document.getElementById("archivedList").addEventListener("click", (event) => {
+  const btn = event.target.closest("[data-unarchive]");
+  if (!btn) return;
+  store.archived = (Array.isArray(store.archived) ? store.archived : []).filter((c) => c !== btn.dataset.unarchive);
+  saveStore();
+  renderHome();
 });
 document.getElementById("subjectGrid").addEventListener("change", (event) => {
   const toggle = event.target.closest("[data-course-toggle]");
@@ -1691,9 +1742,11 @@ document.getElementById("resetBtn").addEventListener("click", () => {
   if (!confirm("Reset XP, streak, and all answer history? Imported questions will be kept.")) return;
   const dark = store.dark;
   const offSubjects = store.offSubjects;
+  const archived = store.archived;
   store = defaultStore();
   store.dark = dark;
   store.offSubjects = offSubjects;
+  store.archived = archived;
   saveStore();
   renderHome();
   updateSoundButtons();

@@ -10,6 +10,7 @@ Five questions, about two minutes. Every answer is saved in your browser, so pro
 
 - **Quick 5** — picks the questions you are weakest on first.
 - **Courses on/off** — use the switch in the top-right of a subject card. A course that is off is greyed out, its Quick 5 and Challenge buttons are disabled, and it is left out of mixed sprints. Progress for it is kept. If every course is off, the mixed sprint button is disabled too.
+- **Archive subjects** — finished courses can be archived with the Archive link under a card's Challenge button. Archived subjects move to an Archived section at the bottom of the home screen and are excluded from sprints, mixed sets and Profile until you unarchive them. Answers are kept.
 - **Challenge · 10** — 10 random questions from one subject, with question order fully shuffled on every run. Answer choices are always shuffled too.
 - **Exam tips** — paper structure and what to prepare for each section.
 - **Hints** — a nudge for theory questions and the formula for calculations, without giving the answer away.
