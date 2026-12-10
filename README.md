@@ -16,6 +16,7 @@ Five questions, about two minutes. Every answer is saved in your browser, so pro
 - **Profile** — XP, streak, mastery per subject and a strength map radar chart.
 - **Dark mode** — saved with your progress.
 - **Add questions** — paste JSON from any LLM using the built-in prompt.
+- **Backup & restore** — download one JSON file with your added questions, XP, streak and answer history, then restore it any time (Profile → Backup & restore).
 - **Sound** — small reward tones, with a bigger one every 5 correct answers or a 5-day streak.
 
 ## Subjects

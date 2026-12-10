@@ -210,6 +210,9 @@
   .radar .area { fill: rgba(88, 204, 2, .16); stroke: var(--accent-fill); stroke-width: 2; stroke-linejoin: round; }
   .radar .dot { fill: var(--accent-fill); }
   .profile-note { font-size: 12px; color: var(--muted); margin: 8px 0 0; line-height: 1.45; }
+  .backup-card { margin-top: 12px; }
+  .backup-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .backup-actions .btn { flex: 1; min-width: 130px; }
   .profile-subject { margin-bottom: 14px; }
   .profile-subject:last-child { margin-bottom: 0; }
   .profile-subject-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 600; margin-bottom: 6px; font-variant-numeric: tabular-nums; }
@@ -435,6 +438,16 @@
       <h2>By subject</h2>
       <div id="profileSubjects"></div>
     </div>
+  </div>
+
+  <div class="profile-card backup-card">
+    <h2>Backup &amp; restore</h2>
+    <p class="profile-note">Download one file with your added questions, XP, streak and answer history. Restore it in this browser to get everything back — useful after clearing site data or moving devices.</p>
+    <div class="backup-actions">
+      <button class="btn ghost" id="backupBtn">Download backup</button>
+      <button class="btn ghost" id="restoreBtn">Restore from file…</button>
+    </div>
+    <input type="file" id="restoreFile" accept=".json,application/json" class="hidden">
   </div>
 </section>
 
@@ -1657,6 +1670,43 @@ document.getElementById("resetBtn").addEventListener("click", () => {
   renderHome();
   updateSoundButtons();
   applyTheme();
+});
+
+document.getElementById("backupBtn").addEventListener("click", () => {
+  const payload = { app: "study-sprint", version: 1, exportedAt: new Date().toISOString(), store };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "study-sprint-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+});
+
+const restoreFile = document.getElementById("restoreFile");
+document.getElementById("restoreBtn").addEventListener("click", () => restoreFile.click());
+restoreFile.addEventListener("change", async () => {
+  const file = restoreFile.files[0];
+  restoreFile.value = "";
+  if (!file) return;
+  try {
+    const parsed = JSON.parse(await file.text());
+    const data = parsed && parsed.store ? parsed.store : parsed;
+    if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("not a Study Sprint backup");
+    if (!("answers" in data) && !("xp" in data) && !("imported" in data)) throw new Error("not a Study Sprint backup");
+    if (data.answers !== undefined && (typeof data.answers !== "object" || data.answers === null || Array.isArray(data.answers))) throw new Error("bad answers data");
+    if (!confirm("Replace your current questions, XP and history with this backup? This cannot be undone.")) return;
+    store = Object.assign(defaultStore(), data);
+    if (!store.answers || typeof store.answers !== "object") store.answers = {};
+    store.imported = (Array.isArray(store.imported) ? store.imported : []).filter((q) => q && typeof q.question === "string" && Array.isArray(q.choices));
+    saveStore();
+    renderHome();
+    renderProfile();
+    updateSoundButtons();
+    applyTheme();
+    alert("Backup restored.");
+  } catch (e) {
+    alert("Could not restore that file: " + e.message);
+  }
 });
 
 document.addEventListener("keydown", (event) => {
