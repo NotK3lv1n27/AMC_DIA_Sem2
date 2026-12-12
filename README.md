@@ -25,12 +25,12 @@ Five questions, about two minutes. Every answer is saved in your browser, so pro
 
 | Code | Subject | Questions |
 |---|---|---|
-| ACC2023 | Financial Accounting I | 27 |
-| ACC2033 | Accountant in Business | 26 |
+| ACC2023 | Financial Accounting I | 54 |
+| ACC2033 | Accountant in Business | 52 |
 | AIS2043 | Computer Application in Accounting | 23 |
-| FIN1033 | Business Finance | 26 |
+| FIN1033 | Business Finance | 52 |
 | MPU2222 | Interpersonal Communication Skills | 82 |
-| STA2023 | Statistics | 24 |
+| STA2023 | Statistics | 48 |
 
 ## How it works
 
