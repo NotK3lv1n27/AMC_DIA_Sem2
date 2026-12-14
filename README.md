@@ -30,7 +30,7 @@ Five questions, about two minutes. Every answer is saved in your browser, so pro
 | AIS2043 | Computer Application in Accounting | 23 |
 | FIN1033 | Business Finance | 52 |
 | MPU2222 | Interpersonal Communication Skills | 82 |
-| STA2023 | Statistics | 48 |
+| STA2023 | Statistics | 70 |
 
 ## How it works
 
