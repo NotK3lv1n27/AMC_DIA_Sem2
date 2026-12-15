@@ -12,7 +12,7 @@ Five questions, about two minutes. Every answer is saved in your browser, so pro
 - **Courses on/off** — use the switch in the top-right of a subject card. A course that is off is greyed out, its Quick 5 and Challenge buttons are disabled, and it is left out of mixed sprints. Progress for it is kept. If every course is off, the mixed sprint button is disabled too.
 - **Archive subjects** — finished courses can be archived with the Archive button under a card's Challenge button. Archived subjects move to an Archived section at the bottom of the home screen and are excluded from sprints, mixed sets and Profile until you unarchive them. Answers are kept.
 - **Question types** — multiple choice, true/false, and fill-in-the-blank (type the missing word; case and extra spaces don't matter).
-- **Challenge · 10** — 10 random questions from one subject, with question order fully shuffled on every run. Answer choices are always shuffled too.
+- **Challenge · 10** — 10 random questions from one subject, with question order fully shuffled on every run. Answer choices are always shuffled too. FIN1033 challenges always include one question from each lecturer-highlighted exam topic, then fill the rest at random.
 - **Exam tips** — paper structure and what to prepare for each section.
 - **Hints** — a nudge for theory questions and the formula for calculations, without giving the answer away.
 - **Profile** — XP, streak, mastery per switched-on subject and a study-habits radar chart (coverage, mastery, accuracy, revisiting, recency, streak).
@@ -28,7 +28,7 @@ Five questions, about two minutes. Every answer is saved in your browser, so pro
 | ACC2023 | Financial Accounting I | 54 |
 | ACC2033 | Accountant in Business | 52 |
 | AIS2043 | Computer Application in Accounting | 23 |
-| FIN1033 | Business Finance | 52 |
+| FIN1033 | Business Finance | 84 |
 | MPU2222 | Interpersonal Communication Skills | 82 |
 | STA2023 | Statistics | 70 |
 
